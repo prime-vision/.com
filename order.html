@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>طلب أوردر وتتبع الحالة - Prime Vision</title>
+  <style>
+    :root {
+      --bg-dark: #100f10;
+      --bg-card: #1a191b;
+      --bg-input: #141315;
+      --gold: #eab308;
+      --gold-bright: #facc15;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --line: rgba(255, 255, 255, 0.1);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 85% 8%, rgba(127, 29, 29, 0.18), transparent 36%),
+        radial-gradient(circle at 14% 12%, rgba(234, 179, 8, 0.11), transparent 42%),
+        var(--bg-dark);
+      min-height: 100vh;
+    }
+
+    header.navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 12px 28px;
+      background: rgba(16, 15, 16, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar nav ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .navbar nav ul li a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15.5px;
+    }
+
+    .navbar nav ul li a:hover,
+    .navbar nav ul li a.active { color: var(--gold-bright); }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .brand-texts { display: flex; flex-direction: column; text-align: right; line-height: 1.2; }
+    .brand-texts strong { font-size: 18px; font-weight: 800; color: #fff; }
+    .brand-texts span { font-size: 11.5px; color: var(--muted); }
+
+    .brand-logo-img {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+      background: #100f10;
+    }
+
+    .brand-pv {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      place-items: center;
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 15px;
+      background: rgba(234, 179, 8, 0.08);
+    }
+
+    .page-wrap {
+      max-width: 1020px;
+      margin: 0 auto 52px;
+      padding: 34px 20px 0;
+    }
+
+    .hero-head { text-align: center; margin-bottom: 24px; }
+
+    .hero-logo-wrap {
+      display: inline-flex;
+      padding: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(234, 179, 8, 0.25), transparent 72%);
+      border: 1.5px solid rgba(234, 179, 8, 0.45);
+      margin-bottom: 12px;
+    }
+
+    .hero-logo-img { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; display: block; }
+    .hero-logo-pv {
+      width: 92px; height: 92px; border-radius: 50%; place-items: center;
+      font-size: 30px; font-weight: 800; color: var(--gold-bright); background: #1a191b;
+    }
+
+    .hero-head h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 35px); color: var(--gold-bright); }
+    .hero-head p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+    .wizard-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .wizard-tab {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wizard-tab.is-active {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      background: rgba(234, 179, 8, 0.1);
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .step-page { display: none; }
+    .step-page.is-active { display: block; }
+
+    .quick-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .quick-service-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #232225;
+      color: var(--text);
+      font-family: inherit;
+      text-align: right;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    .quick-service-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(234, 179, 8, 0.55);
+    }
+
+    .quick-service-card.is-selected {
+      border-color: var(--gold-bright);
+      background: rgba(234, 179, 8, 0.12);
+      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.35);
+    }
+
+    .quick-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+      flex-shrink: 0;
+    }
+
+    .quick-icon.books { background: #0284c7; }
+    .quick-icon.teachers { background: #db2777; }
+    .quick-icon.summaries { background: #059669; }
+
+    .quick-copy strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .quick-copy span {
+      display: block;
+      font-size: 12.5px;
+      color: #d4d4d8;
+      line-height: 1.5;
+    }
+
+    .fields-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-group.full { grid-column: 1 / -1; }
+
+    label { font-size: 13.5px; font-weight: 700; color: #e4e4e7; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg-input);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    select option { background: #18171a; color: #fff; }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    textarea { min-height: 96px; resize: vertical; }
+
+    .nav-btns {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn-gold {
+      flex: 1 1 180px;
+      padding: 13px 20px;
+      border-radius: 13px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--bg-dark);
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    }
+
+    .btn-dark {
+      padding: 13px 18px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: #242227;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .err-msg { color: #fca5a5; font-size: 13.5px; font-weight: 700; margin-top: 10px; min-height: 20px; }
+
+    .confirm-alert {
+      margin: 16px auto 6px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(220, 38, 38, 0.16);
+      border: 1.5px solid #ef4444;
+      color: #ff4d4f;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
+      animation: pulseAlert 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.14); }
+      50% { box-shadow: 0 0 16px rgba(239, 68, 68, 0.45); }
+    }
+
+    .receipt-box {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    #receiptCanvas {
+      width: 100%;
+      max-width: 980px;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.4);
+    }
+
+    .receipt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .wa-btn {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 22px;
+      border-radius: 13px;
+      background: #16a34a;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+    }
+
+    .confirm-card { text-align: center; padding: 10px 6px; }
+
+    .confirm-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .confirm-code {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      letter-spacing: 1px;
+      margin: 6px 0 14px;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .confirm-summary {
+      text-align: right;
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      line-height: 1.95;
+      font-size: 14px;
+      color: #e4e4e7;
+    }
+
+    .code-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    @media (max-width: 860px) {
+      .quick-cards-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      header.navbar { flex-wrap: wrap; gap: 12px; padding: 12px 16px; }
+      .navbar nav ul { gap: 14px; }
+      .wizard-tabs { grid-template-columns: repeat(2, 1fr); }
+      .fields-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <nav>
+      <ul>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="login.html">تسجيل الدخول</a></li>
+        <li><a href="services.html">الخدمات</a></li>
+        <li><a href="order.html" class="active">لطلب الأوردر</a></li>
+        <li><a href="about.html">إحنا مين؟</a></li>
+      </ul>
+    </nav>
+
+    <a href="index.html" class="brand-mark">
+      <div class="brand-texts">
+        <strong>برايم فيجن</strong>
+        <span>طباعة وبرايل وتصميم — أونلاين</span>
+      </div>
+      <img
+        src="لوجو.png"
+        alt="شعار برايم فيجن - Prime Vision"
+        class="brand-logo-img"
+        onerror="handlePvOrderLogo(this, 'navFallbackPv')"
+      />
+      <div id="navFallbackPv" class="brand-pv" style="display:none;" aria-hidden="true">PV</div>
+    </a>
+  </header>
+
+  <main class="page-wrap">
+    <section class="hero-head">
+      <div class="hero-logo-wrap">
+        <img
+          src="لوجو.png"
+          alt="شعار برايم فيجن - Prime Vision"
+          class="hero-logo-img"
+          onerror="handlePvOrderLogo(this, 'heroFallbackPv')"
+        />
+        <div id="heroFallbackPv" class="hero-logo-pv" style="display:none;" aria-hidden="true">PV</div>
+      </div>
+      <h1>طلب أوردر وتتبع الحالة</h1>
+      <p>Prime Vision أونلاين — أكمل بياناتك ثم تفاصيل الأوردر واستلم الإيصال وتأكيد الطلب</p>
+    </section>
+
+    <div class="wizard-tabs" role="tablist">
+      <button type="button" class="wizard-tab is-active" data-step="1">1. بيانات العميل</button>
+      <button type="button" class="wizard-tab" data-step="2">2. الخدمة والتفاصيل</button>
+      <button type="button" class="wizard-tab" data-step="3">3. الإيصال الصوري</button>
+      <button type="button" class="wizard-tab" data-step="4">4. تأكيد الطلب</button>
+    </div>
+
+    <section class="panel">
+      <!-- صفحة 1: بيانات العميل -->
+      <div class="step-page is-active" id="page1">
+        <div class="fields-grid">
+          <div class="field-group full">
+            <label for="customerName">الاسم بالكامل *</label>
+            <input type="text" id="customerName" placeholder="اكتب اسمك بالكامل" />
+          </div>
+          <div class="field-group">
+            <label for="customerPhone1">رقم الهاتف الأول (واتساب) *</label>
+            <input type="tel" id="customerPhone1" placeholder="01xxxxxxxxx" />
+          </div>
+          <div class="field-group">
+            <label for="customerPhone2">رقم هاتف إضافي</label>
+            <input type="tel" id="customerPhone2" placeholder="01xxxxxxxxx" />
+          </div>
+          <div class="field-group full">
+            <label for="deliveryType">طريقة التسليم</label>
+            <select id="deliveryType">
+              <option value="شحن / توصيل">شحن / توصيل</option>
+              <option value="تسليم إلكتروني (ملفات)">تسليم إلكتروني (ملفات)</option>
+            </select>
+          </div>
+          <div class="field-group full" id="addressGroup">
+            <label for="shippingAddress">عنوان الشحن بالتفصيل *</label>
+            <input type="text" id="shippingAddress" placeholder="المحافظة / المدينة / الحي / الشارع / رقم العقار" />
+          </div>
+        </div>
+        <div class="err-msg" id="step1Err"></div>
+        <div class="nav-btns">
+          <button type="button" class="btn-gold" id="toPage2Btn">التالي: الخدمة والتفاصيل ←</button>
+        </div>
+      </div>
+
+      <!-- صفحة 2: الخدمة والتفاصيل -->
+      <div class="step-page" id="page2">
+        <div class="quick-cards-grid" role="group" aria-label="اختيار سريع للخدمات">
+          <button type="button" class="quick-service-card" data-service="كتب">
+            <span class="quick-icon books" aria-hidden="true">📘</span>
+            <span class="quick-copy">
+              <strong>كتب</strong>
+              <span>طباعة وتجليد وتنسيق كتب</span>
+            </span>
+          </button>
+
+          <button type="button" class="quick-service-card" data-service="ملازم للمدرسين">
+            <span class="quick-icon teachers" aria-hidden="true">📒</span>
+            <span class="quick-copy">
+              <strong>ملازم للمدرسين</strong>
+              <span>تجهيز وطباعة وتغليف ملازم دراسية</span>
+            </span>
+          </button>
+
+          <button type="button" class="quick-service-card" data-service="ملخصات">
+            <span class="quick-icon summaries" aria-hidden="true">📝</span>
+            <span class="quick-copy">
+              <strong>ملخصات</strong>
+              <span>ملخصات مراجعة وبنوك أسئلة منظمة</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field-group">
+            <label for="serviceType">نوع الخدمة</label>
+            <select id="serviceType">
+              <option value="طباعة برايل">طباعة برايل</option>
+              <option value="عمل ملفات البرايل">عمل ملفات البرايل</option>
+              <option value="طباعة عادية">طباعة عادية</option>
+              <option value="كتب">كتب</option>
+              <option value="ملازم للمدرسين">ملازم للمدرسين</option>
+              <option value="ملخصات">ملخصات</option>
+              <option value="وورد">وورد</option>
+              <option value="باوربوينت">باوربوينت</option>
+              <option value="إكسيل">إكسيل</option>
+              <option value="عمل أغلفة للكتب">عمل أغلفة للكتب</option>
+              <option value="عمل إعلانات">عمل إعلانات</option>
+              <option value="عمل لوجو">عمل لوجو</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="languageSpec">اللغة / التنسيق</label>
+            <select id="languageSpec">
+              <option value="عربي">عربي</option>
+              <option value="إنجليزي">إنجليزي</option>
+            </select>
+          </div>
+
+          <div class="field-group full" id="customServiceGroup" style="display:none;">
+            <label for="customServiceInput">اكتب أو الصق نوع الخدمة المطلوبة *</label>
+            <textarea id="customServiceInput" placeholder="اكتب الخدمة بالكيبورد أو الصق رسالة هنا..."></textarea>
+          </div>
+
+          <div class="field-group full">
+            <label for="quantity">الكمية</label>
+            <input type="number" id="quantity" min="1" value="1" />
+          </div>
+
+          <div class="field-group full">
+            <label for="notes">تفاصيل الأوردر</label>
+            <textarea id="notes" placeholder="اكتب تفاصيل الكتاب أو الملف أو التصميم..."></textarea>
+          </div>
+        </div>
+        <div class="err-msg" id="step2Err"></div>
+        <div class="nav-btns">
+          <button type="button" class="btn-dark" id="backTo1Btn">→ السابق</button>
+          <button type="button" class="btn-gold" id="generateReceiptBtn">إصدار الإيصال الصوري</button>
+        </div>
+      </div>
+
+      <!-- صفحة 3: الإيصال الصوري -->
+      <div class="step-page" id="page3">
+        <div class="receipt-box">
+          <canvas id="receiptCanvas" width="980" height="660"></canvas>
+          <div class="receipt-actions">
+            <button type="button" class="btn-gold" id="downloadReceiptBtn">تحميل الإيصال صورة PNG</button>
+            <button type="button" class="btn-gold" id="toPage4Btn">التالي: تأكيد الطلب ←</button>
+            <button type="button" class="btn-dark" id="backTo2Btn">تعديل التفاصيل</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- صفحة 4: تأكيد الطلب -->
+      <div class="step-page" id="page4">
+        <div class="confirm-card">
+          <div class="confirm-badge" id="confirmBadge">جاهز للتأكيد</div>
+          <h2 style="margin:0 0 4px; color:#fff;">تأكيد طلب Prime Vision</h2>
+          <div class="confirm-code" id="confirmOrderCode">PV84220</div>
+          <div class="confirm-summary" id="confirmSummaryBox"></div>
+          <div class="confirm-alert" role="alert">يرجى الضغط على زر التأكيد لكي يتم تسجيل الطلب</div>
+          <div class="err-msg" id="confirmStatus" style="color:#86efac;"></div>
+          <div class="nav-btns" style="justify-content:center;">
+            <button type="button" class="wa-btn" id="confirmAndSendBtn">تأكيد</button>
+            <a href="#" id="directWaLink" target="_blank" rel="noopener noreferrer" class="btn-gold" style="display:none; text-decoration:none; text-align:center;">إرسال نسخة على واتساب</a>
+            <button type="button" class="btn-dark" id="backTo3Btn">العودة للإيصال</button>
+            <button type="button" class="btn-dark" id="newOrderBtn">أوردر جديد</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="trackSection" style="margin-top: 18px;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0; font-size:18px; color:var(--gold-bright);">تتبع حالة الأوردر</h2>
+          <p style="margin:4px 0 0; font-size:13px; color:var(--muted);">اكتب كود الطلب أو رقم الهاتف لمعرفة حالة الأوردر من أي جهاز</p>
+        </div>
+        <button type="button" class="btn-dark" id="toggleTrackBtn" style="padding:9px 14px; font-size:13px;">إخفاء / إظهار</button>
+      </div>
+
+      <div id="trackBody">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input
+            type="text"
+            id="trackCodeInput"
+            placeholder="أدخل كود الأوردر أو رقم الهاتف"
+            style="flex:1 1 240px; direction:ltr; text-align:left;"
+          />
+          <button type="button" class="btn-gold" id="trackSearchBtn" style="flex:0 0 150px;">تتبع الآن</button>
+        </div>
+        <div id="trackResult" style="margin-top:12px; font-size:13.5px;"></div>
+      </div>
+    </section>
+
+    <footer style="text-align: center; padding: 22px 16px; margin-top: 32px; border-top: 1px solid rgba(234, 179, 8, 0.25); background: linear-gradient(180deg, rgba(26, 25, 27, 0.96), rgba(16, 15, 16, 0.99)); border-radius: 18px;">
+      <p style="font-size: 13.5px; color: #f4f4f5; margin: 0 0 8px; font-weight: 600;">
+        برايم فيجن | Prime Vision © جميع الحقوق محفوظه
+      </p>
+      <p style="font-size: 13.5px; color: #a1a1aa; direction: ltr; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;">
+        <span>&lt; Developed By&gt;</span>
+        <a href="https://wa.me/201044010852" target="_blank" rel="noopener noreferrer"
+           style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: rgba(234, 179, 8, 0.14); color: #facc15; font-weight: 700; text-decoration: none; border: 1px solid rgba(234, 179, 8, 0.35);">
+          <span>💬</span>
+          <span>Prime Vision</span>
+        </a>
+        <span>&lt;All Copy Rights Reserved @2027&gt;</span>
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    window.handlePvOrderLogo = function (img, fallbackId) {
+      var list = ["logo.png", "logo.jpg", "logo.jpeg", "images/logo.png", "images/logo.jpg"];
+      var idx = Number(img.dataset.i || 0);
+      if (idx < list.length) {
+        img.dataset.i = String(idx + 1);
+        img.src = list[idx];
+      } else {
+        img.style.display = "none";
+        var fb = document.getElementById(fallbackId);
+        if (fb) fb.style.display = "grid";
+      }
+    };
+
+    (function () {
+      const SITE_NAME = "Prime Vision";
+      const SITE_HOST = (window.location.hostname || "local").toLowerCase();
+      // الأفضل تخصيص Bin مستقل لـ Prime Vision في npoint.io لمنع أي اختلاط سحابي
+      const CLOUD_URL = "https://api.npoint.io/5d384f067a8054856ee7";
+      const WHATSAPP_NUMBER = "201044010852";
+      const ORDER_PREFIX = "PV8422";
+      const COUNTER_KEY = "pv_order_seq_84220";
+      const HISTORY_KEY = "pv_orders_history_84220";
+
+      try {
+        localStorage.removeItem("alkhat_order_seq_8420");
+        localStorage.removeItem("alkhat_orders_history_8420");
+        localStorage.removeItem("pv_order_seq_8420");
+        localStorage.removeItem("pv_orders_history_8420");
+      } catch (_) {}
+
+      function isPvOrder(o) {
+        if (!o || typeof o !== "object") return false;
+        const code = String(o.code || "").trim().toUpperCase();
+        const site = String(o.site || "").trim().toLowerCase();
+        const hay = [
+          o.site, o.siteHost, o.origin, o.source,
+          o.code, o.customer_name, o.name, o.service_type, o.service
+        ].join(" ").toLowerCase();
+
+        if (/creative|creative-art|braille|alkhat|khat|modee|مضيء|منير|كرييتف/.test(hay)) return false;
+        if (o.siteHost && SITE_HOST !== "local" && String(o.siteHost).toLowerCase() !== SITE_HOST) return false;
+        if (site && site !== "prime vision") return false;
+        if (code && !code.startsWith(ORDER_PREFIX)) return false;
+        return true;
+      }
+
+      const tabs = Array.from(document.querySelectorAll(".wizard-tab"));
+      const pages = {
+        1: document.getElementById("page1"),
+        2: document.getElementById("page2"),
+        3: document.getElementById("page3"),
+        4: document.getElementById("page4")
+      };
+
+      const deliverySelect = document.getElementById("deliveryType");
+      const addressGroup = document.getElementById("addressGroup");
+      const addressInput = document.getElementById("shippingAddress");
+
+      const serviceSelect = document.getElementById("serviceType");
+      const customServiceGroup = document.getElementById("customServiceGroup");
+      const customServiceInput = document.getElementById("customServiceInput");
+      const quickCards = Array.from(document.querySelectorAll(".quick-service-card"));
+
+      const langSelect = document.getElementById("languageSpec");
+
+      const trackBody = document.getElementById("trackBody");
+      const trackInput = document.getElementById("trackCodeInput");
+      const trackResult = document.getElementById("trackResult");
+
+      function normalizeDigits(str) {
+        return String(str || "")
+          .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+          .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
+          .replace(/\D+/g, "");
+      }
+
+      function seqFromCode(code) {
+        const match = String(code || "").toUpperCase().match(/^PV8422(\d+)$/);
+        return match ? Number(match[1]) : -1;
+      }
+
+      function buildOrderCode(seq) {
+        return ORDER_PREFIX + String(Math.max(0, Number(seq) || 0));
+      }
+
+      function getLocalLastSeq() {
+        const raw = localStorage.getItem(COUNTER_KEY);
+        if (raw === null || raw === "") return -1;
+        const parsed = Number(raw);
+        return Number.isFinite(parsed) ? parsed : -1;
+      }
+
+      function loadLocalHistory() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed.filter(isPvOrder) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveLocalHistory(entry) {
+        const list = loadLocalHistory();
+        const idx = list.findIndex((item) => item.code === entry.code);
+        if (idx >= 0) list[idx] = entry;
+        else list.push(entry);
+        const seq = Number.isFinite(Number(entry.seq)) ? Number(entry.seq) : seqFromCode(entry.code);
+        list.sort((a, b) => (Number(a.seq ?? seqFromCode(a.code)) - Number(b.seq ?? seqFromCode(b.code))));
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+        localStorage.setItem(COUNTER_KEY, String(Math.max(getLocalLastSeq(), seq)));
+      }
+
+      function normalizeCloudState(raw) {
+        const src = raw && typeof raw === "object" ? raw : {};
+        return {
+          site: SITE_NAME,
+          siteHost: SITE_HOST,
+          orders: Array.isArray(src.orders) ? src.orders : [],
+          users: Array.isArray(src.users) ? src.users : [],
+          visitors: Array.isArray(src.visitors) ? src.visitors : [],
+          logins: Array.isArray(src.logins) ? src.logins : []
+        };
+      }
+
+      async function loadCloudState() {
+        const res = await fetch(CLOUD_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        return normalizeCloudState(data);
+      }
+
+      async function getCloudLastSeq() {
+        let maxSeq = getLocalLastSeq();
+        loadLocalHistory().forEach((o) => {
+          const s = Number.isFinite(Number(o.seq)) ? Number(o.seq) : seqFromCode(o.code);
+          if (s >= 0) maxSeq = Math.max(maxSeq, s);
+        });
+
+        try {
+          const state = await loadCloudState();
+          state.orders.filter(isPvOrder).forEach((o) => {
+            const s = Number.isFinite(Number(o.seq)) ? Number(o.seq) : seqFromCode(o.code);
+            if (s >= 0) maxSeq = Math.max(maxSeq, s);
+          });
+        } catch (_) {}
+
+        return maxSeq;
+      }
+
+      async function saveOrderCloud(entry) {
+        const cleanEntry = Object.assign({}, entry, { site: SITE_NAME, siteHost: SITE_HOST });
+        saveLocalHistory(cleanEntry);
+        try {
+          const state = await loadCloudState();
+          const idx = state.orders.findIndex((o) => o.code === cleanEntry.code);
+          const cloudOrder = {
+            site: SITE_NAME,
+            siteHost: SITE_HOST,
+            seq: cleanEntry.seq,
+            code: cleanEntry.code,
+            customer_name: cleanEntry.name,
+            name: cleanEntry.name,
+            phone1: cleanEntry.phone1,
+            phone2: cleanEntry.phone2,
+            delivery_type: cleanEntry.delivery,
+            delivery: cleanEntry.delivery,
+            shipping_address: cleanEntry.address || "",
+            address: cleanEntry.address || "",
+            service_type: cleanEntry.service,
+            service: cleanEntry.service,
+            language_spec: cleanEntry.lang,
+            lang: cleanEntry.lang,
+            quantity: Number(cleanEntry.qty || 1),
+            qty: Number(cleanEntry.qty || 1),
+            notes: cleanEntry.notes || "",
+            status: cleanEntry.status,
+            created_at: new Date().toISOString(),
+            time: cleanEntry.time
+          };
+          if (idx >= 0) state.orders[idx] = cloudOrder;
+          else state.orders.unshift(cloudOrder);
+
+          const res = await fetch(CLOUD_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state)
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return { synced: true };
+        } catch (err) {
+          return { synced: false, reason: err.message || "CLOUD_ERROR" };
+        }
+      }
+
+      async function searchOrdersCloud(queryRaw) {
+        const raw = String(queryRaw || "").trim();
+        const codeQuery = raw.toUpperCase();
+        const digitsQuery = normalizeDigits(raw);
+
+        const matchList = (list) => list.filter((item) => {
+          if (!isPvOrder(item)) return false;
+          const code = String(item.code || "").toUpperCase();
+          const p1 = normalizeDigits(item.phone1);
+          const p2 = normalizeDigits(item.phone2);
+          return (
+            (codeQuery && code.includes(codeQuery)) ||
+            (digitsQuery && (p1.includes(digitsQuery) || (p2 && p2.includes(digitsQuery))))
+          );
+        });
+
+        const localMatches = matchList(loadLocalHistory());
+
+        try {
+          const state = await loadCloudState();
+          const cloudNormalized = state.orders.filter(isPvOrder).map((r) => ({
+            site: SITE_NAME,
+            siteHost: SITE_HOST,
+            seq: Number.isFinite(Number(r.seq)) ? Number(r.seq) : seqFromCode(r.code),
+            code: r.code,
+            name: r.customer_name || r.name || "",
+            phone1: r.phone1 || "",
+            phone2: r.phone2 || "",
+            delivery: r.delivery_type || r.delivery || "",
+            address: r.shipping_address || r.address || "",
+            service: r.service_type || r.service || "",
+            lang: r.language_spec || r.lang || "عربي",
+            qty: r.quantity || r.qty || 1,
+            notes: r.notes || "",
+            status: r.status || "تم التأكيد",
+            time: r.time || (r.created_at
+              ? new Date(r.created_at).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+              : "")
+          }));
+          const cloudMatches = matchList(cloudNormalized);
+          const mapByCode = new Map();
+          [...localMatches, ...cloudMatches].forEach((item) => {
+            if (item && item.code) mapByCode.set(item.code, item);
+          });
+          const rows = Array.from(mapByCode.values()).sort((a, b) => Number(a.seq || 0) - Number(b.seq || 0));
+          return { rows, source: cloudMatches.length ? "cloud" : "local" };
+        } catch (err) {
+          return { rows: localMatches, source: "local", cloudError: err.message || "CLOUD_ERROR" };
+        }
+      }
+
+      let currentSeqPreview = Math.max(0, getLocalLastSeq() + 1);
+      let currentOrderCode = buildOrderCode(currentSeqPreview);
+      let orderConfirmed = false;
+      let logoImage = null;
+      let canvasTainted = false;
+
+      async function refreshNextCodePreview() {
+        if (orderConfirmed) return;
+        const maxSeq = await getCloudLastSeq();
+        currentSeqPreview = maxSeq + 1;
+        currentOrderCode = buildOrderCode(currentSeqPreview);
+        document.getElementById("confirmOrderCode").textContent = currentOrderCode;
+      }
+
+      async function renderTrackResult(queryRaw) {
+        const raw = String(queryRaw || "").trim();
+        if (!raw) {
+          trackResult.innerHTML = '<div style="color:#fca5a5;">اكتب كود الأوردر أو رقم الهاتف أولاً.</div>';
+          return;
+        }
+        trackResult.innerHTML = '<div style="color:var(--muted);">جاري البحث في طلبات Prime Vision...</div>';
+
+        const res = await searchOrdersCloud(raw);
+        const matches = res.rows || [];
+
+        if (!matches.length) {
+          const note = res.cloudError ? " (تنبيه السحابة: " + res.cloudError + ")" : "";
+          trackResult.innerHTML =
+            '<div style="padding:12px 14px; border-radius:12px; background:var(--bg-input); border:1px solid var(--line); color:#fca5a5;">' +
+            'لم يتم العثور على أوردر خاص بـ Prime Vision مطابق لـ <span class="code-ltr">' + raw + '</span>.' + note +
+            '</div>';
+          return;
+        }
+
+        trackResult.innerHTML = matches.map((found) => (
+          '<div style="padding:14px 16px; border-radius:14px; background:var(--bg-input); border:1px solid rgba(234,179,8,0.35); line-height:1.9; margin-bottom:10px;">' +
+            '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:6px;">' +
+              '<span>الكود: <span class="code-ltr">' + found.code + '</span></span>' +
+              '<span style="color:#86efac; font-weight:700;">الحالة: ' + (found.status || "تم التأكيد") + '</span>' +
+            '</div>' +
+            '<div>العميل: ' + found.name + ' — الهاتف: <span class="code-ltr">' + (found.phone1 || "-") + '</span>' +
+              (found.phone2 && found.phone2 !== "-" ? ' / <span class="code-ltr">' + found.phone2 + '</span>' : '') +
+            '</div>' +
+            '<div>الخدمة: ' + found.service + ' (' + (found.lang || "عربي") + ') — الكمية: ' + (found.qty || 1) + '</div>' +
+            '<div>التسليم: ' + (found.delivery || "-") + (found.address ? ' — العنوان: ' + found.address : '') + '</div>' +
+          '</div>'
+        )).join("");
+      }
+
+      function loadReceiptLogo() {
+        if (window.location.protocol === "file:") return;
+        const sources = ["لوجو.png", "logo.png", "logo.jpg", "logo.jpeg", "images/logo.png"];
+        let idx = 0;
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          logoImage = img;
+          if (pages[3].classList.contains("is-active")) drawReceipt();
+        };
+        img.onerror = () => {
+          idx += 1;
+          if (idx < sources.length) img.src = sources[idx];
+        };
+        img.src = sources[0];
+      }
+      loadReceiptLogo();
+
+      function syncQuickCards() {
+        quickCards.forEach((card) => {
+          card.classList.toggle("is-selected", card.dataset.service === serviceSelect.value);
+        });
+      }
+
+      function toggleAddressField() {
+        const isShipping = deliverySelect.value === "شحن / توصيل";
+        addressGroup.style.display = isShipping ? "flex" : "none";
+        if (!isShipping) addressInput.value = "";
+      }
+
+      function toggleCustomServiceField() {
+        const isOther = serviceSelect.value === "أخرى";
+        customServiceGroup.style.display = isOther ? "flex" : "none";
+        syncQuickCards();
+        if (isOther) customServiceInput.focus();
+      }
+
+      quickCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          serviceSelect.value = card.dataset.service;
+          toggleCustomServiceField();
+        });
+      });
+
+      deliverySelect.addEventListener("change", toggleAddressField);
+      serviceSelect.addEventListener("change", toggleCustomServiceField);
+
+      document.getElementById("toggleTrackBtn").addEventListener("click", () => {
+        const hidden = trackBody.style.display === "none";
+        trackBody.style.display = hidden ? "block" : "none";
+      });
+
+      document.getElementById("trackSearchBtn").addEventListener("click", () => renderTrackResult(trackInput.value));
+      trackInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          renderTrackResult(trackInput.value);
+        }
+      });
+
+      (function applyServiceFromQuery() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const svc = (params.get("service") || "").trim();
+          if (!svc) return;
+          const matchedOption = Array.from(serviceSelect.options).find(
+            (opt) => opt.value === svc || opt.textContent.trim() === svc
+          );
+          if (matchedOption) {
+            serviceSelect.value = matchedOption.value;
+          } else {
+            serviceSelect.value = "أخرى";
+            customServiceInput.value = svc;
+          }
+        } catch (_) {}
+      })();
+
+      toggleAddressField();
+      toggleCustomServiceField();
+      refreshNextCodePreview();
+
+      function showStep(step) {
+        Object.values(pages).forEach((p) => p.classList.remove("is-active"));
+        pages[step].classList.add("is-active");
+        tabs.forEach((t) => t.classList.toggle("is-active", Number(t.dataset.step) === step));
+      }
+
+      function validateStep1() {
+        const name = document.getElementById("customerName").value.trim();
+        const phone1 = document.getElementById("customerPhone1").value.trim();
+        const addr = addressInput.value.trim();
+        const err = document.getElementById("step1Err");
+
+        if (!name || !phone1) {
+          err.textContent = "اكتب الاسم ورقم الهاتف الأول.";
+          return false;
+        }
+        if (deliverySelect.value === "شحن / توصيل" && !addr) {
+          err.textContent = "اكتب عنوان الشحن بالتفصيل.";
+          return false;
+        }
+        err.textContent = "";
+        return true;
+      }
+
+      function validateStep2() {
+        const err = document.getElementById("step2Err");
+        if (serviceSelect.value === "أخرى" && !customServiceInput.value.trim()) {
+          err.textContent = "اكتب أو الصق نوع الخدمة في خانة أخرى.";
+          return false;
+        }
+        err.textContent = "";
+        return true;
+      }
+
+      function getOrderData() {
+        const serviceText = serviceSelect.value === "أخرى"
+          ? (customServiceInput.value.trim() || "أخرى")
+          : serviceSelect.value;
+
+        return {
+          code: currentOrderCode,
+          name: document.getElementById("customerName").value.trim() || "عميل Prime Vision",
+          phone1: document.getElementById("customerPhone1").value.trim() || "غير مسجل",
+          phone2: document.getElementById("customerPhone2").value.trim() || "-",
+          delivery: deliverySelect.value,
+          address: addressInput.value.trim() || "تسليم إلكتروني (ملفات)",
+          service: serviceText,
+          lang: langSelect.value,
+          qty: document.getElementById("quantity").value || "1",
+          notes: document.getElementById("notes").value.trim() || "لا توجد ملاحظات"
+        };
+      }
+
+      function drawKeyValueRow(ctx, rightEdge, y, label, value, valueColor) {
+        ctx.save();
+        ctx.direction = "rtl";
+        ctx.textAlign = "right";
+        ctx.font = "bold 23px Tahoma, Arial";
+        ctx.fillStyle = "#081420";
+        ctx.fillText(label, rightEdge, y);
+
+        const labelW = ctx.measureText(label).width;
+        const valX = rightEdge - labelW - 10;
+
+        ctx.font = "23px Tahoma, Arial";
+        ctx.fillStyle = valueColor || "#334155";
+        ctx.fillText(String(value), valX, y);
+        ctx.restore();
+      }
+
+      function drawReceipt() {
+        const d = getOrderData();
+        const canvas = document.getElementById("receiptCanvas");
+        canvas.width = 980;
+        canvas.height = 660;
+        const ctx = canvas.getContext("2d");
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#081420";
+        ctx.fillRect(0, 0, canvas.width, 102);
+        ctx.fillStyle = "#eab308";
+        ctx.fillRect(0, 102, canvas.width, 4);
+
+        if (logoImage && !canvasTainted) {
+          try {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(72, 51, 30, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(logoImage, 42, 21, 60, 60);
+            ctx.restore();
+            ctx.strokeStyle = "#facc15";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(72, 51, 30, 0, Math.PI * 2);
+            ctx.stroke();
+          } catch (_) {
+            canvasTainted = true;
+          }
+        }
+
+        ctx.save();
+        ctx.direction = "rtl";
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#facc15";
+        ctx.font = "bold 34px Tahoma, Arial";
+        ctx.fillText("إيصال تأكيد أوردر - Prime Vision", canvas.width - 36, 56);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "15px Tahoma, Arial";
+        ctx.fillText("برايم فيجن • طباعة وبرايل وتصميم أونلاين", canvas.width - 36, 84);
+        ctx.restore();
+
+        const padX = 24;
+        const boxTop = 124;
+        const boxHeight = canvas.height - boxTop - 24;
+        ctx.strokeStyle = "#0f766e";
+        ctx.lineWidth = 5;
+        ctx.strokeRect(padX, boxTop, canvas.width - padX * 2, boxHeight);
+
+        const rightEdge = canvas.width - 54;
+        let y = boxTop + 56;
+
+        ctx.save();
+        ctx.direction = "rtl";
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#081420";
+        ctx.font = "bold 30px Tahoma, Arial";
+        const codeLabel = "كود الطلب:";
+        ctx.fillText(codeLabel, rightEdge, y);
+        const labelWidth = ctx.measureText(codeLabel).width;
+
+        ctx.direction = "ltr";
+        ctx.fillStyle = "#0f766e";
+        ctx.font = "bold 30px Tahoma, Arial";
+        ctx.fillText(" " + d.code, rightEdge - labelWidth - 110, y);
+        ctx.restore();
+
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(54, y + 18);
+        ctx.lineTo(canvas.width - 54, y + 18);
+        ctx.stroke();
+
+        y += 58;
+
+        const nowStr = new Date().toLocaleString("ar-EG", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+
+        const rows = [
+          ["الاسم:", d.name],
+          ["رقم التليفون:", d.phone1],
+          ["رقم تليفون آخر / أرضي:", d.phone2],
+          ["العنوان:", d.delivery === "شحن / توصيل" ? d.address : "تسليم إلكتروني (ملفات)"],
+          ["نوع الأوردر:", d.service + " (" + d.lang + ")"],
+          ["الكمية:", String(d.qty)],
+          ["التفاصيل:", d.notes],
+          ["التاريخ:", nowStr]
+        ];
+
+        rows.forEach(([label, val], idx) => {
+          if (idx % 2 === 0) {
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillRect(48, y - 27, canvas.width - 96, 38);
+          }
+          drawKeyValueRow(ctx, rightEdge, y, label, val, idx === 7 ? "#475569" : "#334155");
+          y += 42;
+        });
+
+        const footerY = boxTop + boxHeight - 28;
+        ctx.setLineDash([7, 6]);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.beginPath();
+        ctx.moveTo(54, footerY - 46);
+        ctx.lineTo(canvas.width - 54, footerY - 46);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.save();
+        ctx.direction = "rtl";
+        ctx.textAlign = "right";
+        ctx.font = "bold 23px Tahoma, Arial";
+        ctx.fillStyle = "#0f766e";
+        ctx.fillText("الحالة: تم استلام الطلب وتأكيده", rightEdge, footerY);
+        ctx.restore();
+      }
+
+      function buildWhatsappMessage(d) {
+        return [
+          "تأكيد أوردر — Prime Vision",
+          "كود الطلب: " + d.code,
+          "الاسم: " + d.name,
+          "رقم التليفون: " + d.phone1,
+          "رقم تليفون آخر: " + d.phone2,
+          "طريقة التسليم: " + d.delivery,
+          ...(d.delivery === "شحن / توصيل" ? ["العنوان: " + d.address] : []),
+          "نوع الأوردر: " + d.service + " (" + d.lang + ")",
+          "الكمية: " + d.qty,
+          "التفاصيل: " + d.notes
+        ].join("\n");
+      }
+
+      function downloadReceiptPng() {
+        drawReceipt();
+        const canvas = document.getElementById("receiptCanvas");
+        const filename = "receipt-" + currentOrderCode + ".png";
+
+        const triggerUrl = (url) => {
+          const link = document.createElement("a");
+          link.download = filename;
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+        };
+
+        try {
+          if (canvas.toBlob) {
+            canvas.toBlob((blob) => {
+              if (!blob) return;
+              const blobUrl = URL.createObjectURL(blob);
+              triggerUrl(blobUrl);
+              setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+            }, "image/png");
+          } else {
+            triggerUrl(canvas.toDataURL("image/png"));
+          }
+        } catch (_) {
+          canvasTainted = true;
+          drawReceipt();
+          try {
+            triggerUrl(canvas.toDataURL("image/png"));
+          } catch (__) {}
+        }
+      }
+
+      function updateConfirmationView() {
+        const d = getOrderData();
+        drawReceipt();
+        document.getElementById("confirmOrderCode").textContent = d.code;
+
+        const rows = [
+          `<div>كود الطلب: <span class="code-ltr">${d.code}</span></div>`,
+          `<div>الاسم: ${d.name}</div>`,
+          `<div>رقم التليفون: <span class="code-ltr">${d.phone1}</span></div>`,
+          `<div>رقم تليفون آخر: ${d.phone2 === "-" ? "-" : `<span class="code-ltr">${d.phone2}</span>`}</div>`,
+          `<div>طريقة التسليم: ${d.delivery}</div>`,
+          ...(d.delivery === "شحن / توصيل" ? [`<div>العنوان: ${d.address}</div>`] : []),
+          `<div>نوع الأوردر: ${d.service} (${d.lang})</div>`,
+          `<div>الكمية: ${d.qty}</div>`,
+          `<div>التفاصيل: ${d.notes}</div>`
+        ];
+        document.getElementById("confirmSummaryBox").innerHTML = rows.join("");
+
+        const waUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildWhatsappMessage(d));
+        document.getElementById("directWaLink").href = waUrl;
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", async () => {
+          const step = Number(tab.dataset.step);
+          if (step > 1 && !validateStep1()) return;
+          if (step > 2 && !validateStep2()) return;
+          if (step === 3 || step === 4) await refreshNextCodePreview();
+          if (step === 3) drawReceipt();
+          if (step === 4) updateConfirmationView();
+          showStep(step);
+        });
+      });
+
+      document.getElementById("toPage2Btn").addEventListener("click", () => {
+        if (validateStep1()) showStep(2);
+      });
+
+      document.getElementById("backTo1Btn").addEventListener("click", () => showStep(1));
+      document.getElementById("backTo2Btn").addEventListener("click", () => showStep(2));
+      document.getElementById("backTo3Btn").addEventListener("click", () => showStep(3));
+
+      document.getElementById("generateReceiptBtn").addEventListener("click", async () => {
+        if (!validateStep1()) {
+          showStep(1);
+          return;
+        }
+        if (!validateStep2()) return;
+        await refreshNextCodePreview();
+        drawReceipt();
+        showStep(3);
+      });
+
+      document.getElementById("toPage4Btn").addEventListener("click", async () => {
+        await refreshNextCodePreview();
+        updateConfirmationView();
+        showStep(4);
+      });
+
+      document.getElementById("downloadReceiptBtn").addEventListener("click", downloadReceiptPng);
+
+      document.getElementById("confirmAndSendBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("confirmAndSendBtn");
+        btn.disabled = true;
+
+        try {
+          if (!orderConfirmed) {
+            const maxSeq = await getCloudLastSeq();
+            currentSeqPreview = maxSeq + 1;
+            currentOrderCode = buildOrderCode(currentSeqPreview);
+            orderConfirmed = true;
+          }
+
+          updateConfirmationView();
+          const d = getOrderData();
+
+          const entry = {
+            site: SITE_NAME,
+            siteHost: SITE_HOST,
+            seq: currentSeqPreview,
+            code: d.code,
+            name: d.name,
+            phone1: d.phone1,
+            phone2: d.phone2,
+            delivery: d.delivery,
+            address: d.delivery === "شحن / توصيل" ? d.address : "",
+            service: d.service,
+            lang: d.lang,
+            qty: d.qty,
+            notes: d.notes,
+            status: "تم التأكيد وتحميل الإيصال",
+            time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+          };
+
+          const cloudRes = await saveOrderCloud(entry);
+          downloadReceiptPng();
+
+          const waUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildWhatsappMessage(d));
+          const directLink = document.getElementById("directWaLink");
+          directLink.href = waUrl;
+          directLink.style.display = "inline-flex";
+
+          const popup = window.open(waUrl, "_blank", "noopener,noreferrer");
+          if (!popup) {
+            window.location.href = waUrl;
+          }
+
+          document.getElementById("confirmBadge").textContent = "تم تأكيد الطلب";
+          document.getElementById("confirmStatus").textContent = cloudRes.synced
+            ? "تم تسجيل الأوردر (" + d.code + ") سحابيًا وتنزيل الإيصال PNG وإرسال نسخة واتساب."
+            : "تم حفظ الأوردر (" + d.code + ") محليًا وتنزيل الإيصال PNG (تعذر الاتصال بالسحابة مؤقتًا: " + cloudRes.reason + ").";
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById("newOrderBtn").addEventListener("click", async () => {
+        document.getElementById("customerName").value = "";
+        document.getElementById("customerPhone1").value = "";
+        document.getElementById("customerPhone2").value = "";
+        addressInput.value = "";
+        deliverySelect.value = "شحن / توصيل";
+        toggleAddressField();
+        serviceSelect.value = "طباعة برايل";
+        customServiceInput.value = "";
+        toggleCustomServiceField();
+        langSelect.value = "عربي";
+        document.getElementById("quantity").value = "1";
+        document.getElementById("notes").value = "";
+        document.getElementById("confirmStatus").textContent = "";
+        document.getElementById("confirmBadge").textContent = "جاهز للتأكيد";
+        document.getElementById("directWaLink").style.display = "none";
+        orderConfirmed = false;
+        await refreshNextCodePreview();
+        showStep(1);
+      });
+    })();
+  </script>
+</body>
+</html>

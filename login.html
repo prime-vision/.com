@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل الدخول - Prime Vision</title>
+  <style>
+    :root {
+      --bg-dark: #100f10;
+      --bg-card: #1a191b;
+      --bg-input: #141315;
+      --gold: #eab308;
+      --gold-bright: #facc15;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --line: rgba(255, 255, 255, 0.1);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 85% 8%, rgba(127, 29, 29, 0.18), transparent 36%),
+        radial-gradient(circle at 14% 12%, rgba(234, 179, 8, 0.11), transparent 42%),
+        var(--bg-dark);
+      font-family: Tahoma, Arial, sans-serif;
+      color: var(--text);
+    }
+
+    header.navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 12px 28px;
+      background: rgba(16, 15, 16, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar nav ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .navbar nav ul li a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15.5px;
+      transition: color 0.2s ease;
+    }
+
+    .navbar nav ul li a:hover,
+    .navbar nav ul li a.active {
+      color: var(--gold-bright);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .brand-texts {
+      display: flex;
+      flex-direction: column;
+      text-align: right;
+      line-height: 1.2;
+    }
+
+    .brand-texts strong {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .brand-texts span {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .brand-logo-img {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+      background: #100f10;
+    }
+
+    .brand-pv {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      display: grid;
+      place-items: center;
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 15px;
+      background: rgba(234, 179, 8, 0.08);
+    }
+
+    .auth-wrapper {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 34px 16px;
+    }
+
+    .auth-card {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 470px;
+      background: var(--bg-card);
+      border-radius: 22px;
+      padding: 32px 28px;
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      animation: fadeSlideUp 0.55s ease-out both;
+      --mx: 50%;
+      --my: 50%;
+    }
+
+    .auth-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(300px circle at var(--mx) var(--my), rgba(234, 179, 8, 0.14), transparent 70%);
+      pointer-events: none;
+    }
+
+    .auth-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-head {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .hero-logo-wrap {
+      display: inline-flex;
+      padding: 5px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(234, 179, 8, 0.25), transparent 72%);
+      border: 1.5px solid rgba(234, 179, 8, 0.45);
+      margin-bottom: 12px;
+    }
+
+    .hero-logo-img {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-logo-pv {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      background: #141315;
+    }
+
+    .brand-head h1 {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-input);
+      padding: 6px;
+      border-radius: 13px;
+      margin-bottom: 22px;
+      border: 1px solid var(--line);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 11px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: var(--bg-dark);
+      font-weight: 800;
+      box-shadow: 0 6px 14px rgba(234, 179, 8, 0.25);
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #e4e4e7;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-family: inherit;
+      background: var(--bg-input);
+      color: #ffffff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.16);
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      left: 10px;
+      border: 1px solid var(--line);
+      background: #242227;
+      color: var(--gold-bright);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .toggle-pass-btn:hover {
+      background: rgba(234, 179, 8, 0.18);
+    }
+
+    .forgot-wrap {
+      margin-top: 8px;
+      text-align: left;
+    }
+
+    .forgot-link {
+      color: var(--gold-bright);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .forgot-link:hover {
+      text-decoration: underline;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: var(--bg-dark);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 6px;
+      box-shadow: 0 10px 22px rgba(234, 179, 8, 0.24);
+      transition: transform 0.2s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:disabled {
+      background: #52525b;
+      color: #d4d4d8;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .msg-error,
+    .msg-status {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .msg-error {
+      background: rgba(220, 38, 38, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .msg-status {
+      background: rgba(234, 179, 8, 0.14);
+      color: var(--gold-bright);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+    }
+
+    .helper-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .helper-links a {
+      color: var(--gold-bright);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .helper-links a:hover {
+      text-decoration: underline;
+    }
+
+    .page-footer-wrap {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto 24px;
+      padding: 0 16px;
+    }
+
+    @media (max-width: 768px) {
+      header.navbar {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 16px;
+      }
+      .navbar nav ul {
+        gap: 14px;
+      }
+      .navbar nav ul li a {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <nav>
+      <ul>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="login.html" class="active">تسجيل الدخول</a></li>
+        <li><a href="services.html">الخدمات</a></li>
+        <li><a href="order.html">لطلب الأوردر</a></li>
+        <li><a href="about.html">إحنا مين؟</a></li>
+      </ul>
+    </nav>
+
+    <a href="index.html" class="brand-mark">
+      <div class="brand-texts">
+        <strong>برايم فيجن</strong>
+        <span>طباعة وبرايل وتصميم — أونلاين</span>
+      </div>
+      <img
+        src="لوجو.png"
+        alt="شعار برايم فيجن - Prime Vision"
+        class="brand-logo-img"
+        onerror="handleLogoFallback(this, 'navFallbackPv')"
+      />
+      <div id="navFallbackPv" class="brand-pv" style="display:none;" aria-hidden="true">PV</div>
+    </a>
+  </header>
+
+  <main class="auth-wrapper">
+    <section class="auth-card" id="authCard">
+      <div class="brand-head">
+        <div class="hero-logo-wrap">
+          <img
+            src="لوجو.png"
+            alt="شعار برايم فيجن - Prime Vision"
+            class="hero-logo-img"
+            onerror="handleLogoFallback(this, 'heroFallbackPv')"
+          />
+          <div id="heroFallbackPv" class="hero-logo-pv" style="display:none;" aria-hidden="true">PV</div>
+        </div>
+        <h1>تسجيل الدخول</h1>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabLogin">تسجيل الدخول</button>
+        <button type="button" class="tab-btn" id="tabRegister">إنشاء حساب</button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="loginPhone">اسم المستخدم أو رقم التليفون</label>
+          <input type="text" id="loginPhone" placeholder="اسم المستخدم أو رقم الهاتف" dir="auto" required autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">كلمة المرور</label>
+          <div class="input-wrap">
+            <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" required autocomplete="current-password" />
+            <button type="button" class="toggle-pass-btn" data-target="loginPassword">إظهار</button>
+          </div>
+          <div class="forgot-wrap">
+            <a href="forgot-password.html" id="forgotPasswordLink" class="forgot-link">هل نسيت كلمة المرور؟</a>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="loginSubmitBtn">دخول</button>
+        <div class="msg-status" id="loginStatus"></div>
+        <div class="msg-error" id="loginError">بيانات الدخول غير صحيحة.</div>
+      </form>
+
+      <form id="registerForm" style="display: none;" novalidate>
+        <div class="form-group">
+          <label for="regName">الاسم الكامل</label>
+          <input type="text" id="regName" placeholder="اكتب اسمك" required />
+        </div>
+
+        <div class="form-group">
+          <label for="regPhone">رقم التليفون</label>
+          <input type="tel" id="regPhone" placeholder="مثال: 01012345678" required />
+        </div>
+
+        <div class="form-group">
+          <label for="regAddress">العنوان</label>
+          <input type="text" id="regAddress" placeholder="المحافظة / المدينة / العنوان" required />
+        </div>
+
+        <div class="form-group">
+          <label for="regPassword">كلمة المرور</label>
+          <div class="input-wrap">
+            <input type="password" id="regPassword" placeholder="4 خانات على الأقل" required />
+            <button type="button" class="toggle-pass-btn" data-target="regPassword">إظهار</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regConfirmPassword">تأكيد كلمة المرور</label>
+          <div class="input-wrap">
+            <input type="password" id="regConfirmPassword" placeholder="أعد كتابة كلمة المرور" required />
+            <button type="button" class="toggle-pass-btn" data-target="regConfirmPassword">إظهار</button>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="registerSubmitBtn">إنشاء حساب</button>
+        <div class="msg-status" id="registerStatus"></div>
+        <div class="msg-error" id="registerError"></div>
+      </form>
+
+      <div class="helper-links">
+        <a href="order.html">العودة إلى صفحة طلب الأوردر</a>
+        <a href="index.html">الصفحة الرئيسية</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="page-footer-wrap">
+    <footer style="text-align: center; padding: 22px 16px; margin-top: 12px; border-top: 1px solid rgba(234, 179, 8, 0.25); background: linear-gradient(180deg, rgba(26, 25, 27, 0.96), rgba(16, 15, 16, 0.99)); border-radius: 18px;">
+      <p style="font-size: 13.5px; color: #f4f4f5; margin: 0 0 8px; font-weight: 600;">
+        برايم فيجن | Prime Vision © جميع الحقوق محفوظه
+      </p>
+      <p style="font-size: 13.5px; color: #a1a1aa; direction: ltr; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;">
+        <span>&lt; Developed By&gt;</span>
+        <a href="https://wa.me/201044010852" target="_blank" rel="noopener noreferrer"
+           style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: rgba(234, 179, 8, 0.14); color: #facc15; font-weight: 700; text-decoration: none; border: 1px solid rgba(234, 179, 8, 0.35); transition: all 0.2s ease;"
+           onmouseover="this.style.backgroundColor='#eab308'; this.style.color='#100f10'; this.style.transform='translateY(-1px)';"
+           onmouseout="this.style.backgroundColor='rgba(234, 179, 8, 0.14)'; this.style.color='#facc15'; this.style.transform='translateY(0)';">
+          <span>💬</span>
+          <span>Prime Vision</span>
+        </a>
+        <span>&lt;All Copy Rights Reserved @2027&gt;</span>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    window.handleLogoFallback = function (img, fallbackId) {
+      var list = ["logo.png", "logo.jpg", "logo.jpeg", "images/logo.png", "images/logo.jpg"];
+      var idx = Number(img.dataset.i || 0);
+      if (idx < list.length) {
+        img.dataset.i = String(idx + 1);
+        img.src = list[idx];
+      } else {
+        img.style.display = "none";
+        var fb = document.getElementById(fallbackId);
+        if (fb) fb.style.display = "grid";
+      }
+    };
+
+    (function () {
+      const card = document.getElementById("authCard");
+      if (card) {
+        card.addEventListener("pointermove", function (e) {
+          const rect = card.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+          card.style.setProperty("--mx", x.toFixed(1) + "%");
+          card.style.setProperty("--my", y.toFixed(1) + "%");
+        });
+      }
+
+      document.querySelectorAll(".toggle-pass-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const input = document.getElementById(btn.getAttribute("data-target"));
+          if (!input) return;
+          const show = input.type === "password";
+          input.type = show ? "text" : "password";
+          btn.textContent = show ? "إخفاء" : "إظهار";
+        });
+      });
+
+      const SITE_NAME = "Prime Vision";
+      const SITE_HOST = (window.location.hostname || "local").toLowerCase();
+
+      const ADMIN_PAGE_URL = "admin.html";
+      const ADMIN_SESSION_KEY = "pv_admin_logged_in";
+      const ADMIN_VERIFIED_SESSION_KEY = "pv_admin_verified_session";
+      const ADMIN_AUTH_KEY = "pv_admin_auth";
+      const ACTIVE_ACCOUNT_KEY = "pv_active_user";
+      const CURRENT_USER_KEY = "pv_current_user";
+      const USERS_KEY = "pv_users";
+      const LOGIN_LOGS_KEY = "pv_login_logs";
+      const REDIRECT_KEY = "pv_redirect_after_login";
+      const MAX_LOGIN_LOGS = 200;
+      const REQUEST_TIMEOUT_MS = 4000;
+
+      // وحّد الرابط ده مع admin.html و visitor-tracker.js لـ Bin خاص بـ Prime Vision فقط
+      const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
+      const CLOUD_AUTH_URL = "";
+
+      const LEGACY_KEYS = [
+        "alkhatAdminLoggedIn",
+        "alkhatAdminVerifiedSession",
+        "alkhatAdminAuth",
+        "alkhatActiveUser",
+        "currentUser",
+        "alkhatUsers",
+        "alkhatLoginLogs",
+        "redirectAfterLogin"
+      ];
+
+      try {
+        LEGACY_KEYS.forEach(function (k) {
+          localStorage.removeItem(k);
+          sessionStorage.removeItem(k);
+        });
+      } catch (e) {}
+
+      function isLegacyEntry(item) {
+        if (!item || typeof item !== "object") return true;
+        const hay = [
+          item.name,
+          item.phone,
+          item.site,
+          item.siteHost,
+          item.origin,
+          item.source,
+          item.type
+        ].join(" ").toLowerCase();
+        if (/creative|creative-art|braille|alkhat|khat|modee|مضيء|منير|كرييتف/.test(hay)) return true;
+        if (item.siteHost && SITE_HOST !== "local" && String(item.siteHost).toLowerCase() !== SITE_HOST) return true;
+        return false;
+      }
+
+      const FIXED_ADMIN_ACCOUNTS = [
+        { user: "Alkhat", pass: "AlkhatAlmodee1", role: "أدمن" },
+        { user: "mohamed", pass: "Mohamed#1234 Art", role: "أدمن" }
+      ];
+
+      const tabLogin = document.getElementById("tabLogin");
+      const tabRegister = document.getElementById("tabRegister");
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const loginError = document.getElementById("loginError");
+      const registerError = document.getElementById("registerError");
+      const loginStatus = document.getElementById("loginStatus");
+      const registerStatus = document.getElementById("registerStatus");
+      const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+      const registerSubmitBtn = document.getElementById("registerSubmitBtn");
+
+      function getCairoDateKey(dateObj) {
+        const d = dateObj || new Date();
+        try {
+          const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Africa/Cairo",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+          }).formatToParts(d);
+          const y = parts.find(p => p.type === "year")?.value || "1970";
+          const m = parts.find(p => p.type === "month")?.value || "01";
+          const day = parts.find(p => p.type === "day")?.value || "01";
+          return y + "-" + m + "-" + day;
+        } catch (e) {
+          return d.toISOString().slice(0, 10);
+        }
+      }
+
+      function normalizePhone(val) {
+        const digits = String(val || "").replace(/\D/g, "").replace(/^20/, "0");
+        return digits.length >= 6 ? digits : "";
+      }
+
+      function normalizeName(val) {
+        return String(val || "").trim().toLowerCase().replace(/\s+/g, " ");
+      }
+
+      function matchesIdentifier(userObj, identifierRaw) {
+        const cleanName = normalizeName(identifierRaw);
+        const cleanDigits = normalizePhone(identifierRaw);
+        const nameMatch = Boolean(cleanName) && normalizeName(userObj.name) === cleanName;
+        const phoneMatch = Boolean(cleanDigits) && normalizePhone(userObj.phone) === cleanDigits;
+        return nameMatch || phoneMatch;
+      }
+
+      function findFixedAdminMatch(identifier, password) {
+        const cleanId = normalizeName(identifier);
+        const cleanPass = String(password || "").trim();
+        if (!cleanId || !cleanPass) return null;
+        return FIXED_ADMIN_ACCOUNTS.find(function (acc) {
+          return normalizeName(acc.user) === cleanId && String(acc.pass || "").trim() === cleanPass;
+        }) || null;
+      }
+
+      function getLocalArray(key) {
+        try {
+          const list = JSON.parse(localStorage.getItem(key) || "[]");
+          return Array.isArray(list) ? list.filter(item => !isLegacyEntry(item)) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveLocalArray(key, list) {
+        try {
+          const clean = (Array.isArray(list) ? list : []).filter(item => !isLegacyEntry(item));
+          localStorage.setItem(key, JSON.stringify(clean));
+        } catch (e) {}
+      }
+
+      function getLocalUsers() {
+        return getLocalArray(USERS_KEY);
+      }
+
+      function saveLocalUsers(users) {
+        saveLocalArray(USERS_KEY, users);
+      }
+
+      function getUserKey(u) {
+        const p = normalizePhone(u && u.phone);
+        const n = normalizeName(u && u.name);
+        if (p && n) return p + "|" + n;
+        return p || n || "";
+      }
+
+      function mergeUsers(primaryList, secondaryList) {
+        const map = new Map();
+        [...(primaryList || []), ...(secondaryList || [])].forEach(function (u) {
+          if (!u || typeof u !== "object" || isLegacyEntry(u)) return;
+          const key = getUserKey(u);
+          if (!key) return;
+          const prev = map.get(key);
+          map.set(key, Object.assign({}, prev || {}, u, {
+            site: SITE_NAME,
+            siteHost: SITE_HOST
+          }));
+        });
+        return Array.from(map.values());
+      }
+
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        const controller = new AbortController();
+        const timer = setTimeout(function () { controller.abort(); }, timeoutMs || REQUEST_TIMEOUT_MS);
+        try {
+          return await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function fetchCloudUsers() {
+        if (!NPOINT_URL) return [];
+        try {
+          const res = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
+          if (!res.ok) return [];
+          const data = await res.json();
+          const cloudUsers = Array.isArray(data && data.users)
+            ? data.users.filter(u => !isLegacyEntry(u))
+            : [];
+          if (cloudUsers.length) {
+            const merged = mergeUsers(getLocalUsers(), cloudUsers);
+            saveLocalUsers(merged);
+            return merged;
+          }
+          return [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      async function syncAuthStateInBackground(users, loginLogs) {
+        saveLocalUsers(users);
+        saveLocalArray(LOGIN_LOGS_KEY, loginLogs);
+
+        const tasks = [];
+        if (NPOINT_URL) {
+          tasks.push((async function () {
+            try {
+              const currentRes = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
+              const base = currentRes.ok ? await currentRes.json() : {};
+              const safeBase = base && typeof base === "object" ? base : {};
+              const payload = Object.assign({}, safeBase, {
+                site: SITE_NAME,
+                siteHost: SITE_HOST,
+                users: users,
+                loginLogs: loginLogs,
+                logins: loginLogs,
+                updatedAt: new Date().toISOString()
+              });
+              await fetchWithTimeout(NPOINT_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+              }, REQUEST_TIMEOUT_MS);
+            } catch (e) {}
+          })());
+        }
+
+        if (CLOUD_AUTH_URL) {
+          tasks.push((async function () {
+            try {
+              await fetchWithTimeout(CLOUD_AUTH_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                  action: "syncAuth",
+                  site: SITE_NAME,
+                  siteHost: SITE_HOST,
+                  users: users,
+                  loginLogs: loginLogs,
+                  updatedTimestamp: Date.now()
+                })
+              }, REQUEST_TIMEOUT_MS);
+            } catch (e) {}
+          })());
+        }
+
+        if (tasks.length) {
+          await Promise.race([
+            Promise.allSettled(tasks),
+            new Promise(function (resolve) { setTimeout(resolve, REQUEST_TIMEOUT_MS); })
+          ]);
+        }
+      }
+
+      function recordLoginEvent(user, logType) {
+        const logs = getLocalArray(LOGIN_LOGS_KEY).slice();
+        const now = new Date();
+        logs.unshift({
+          id: "LOG-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          site: SITE_NAME,
+          siteHost: SITE_HOST,
+          name: user.name || "مستخدم",
+          phone: user.phone || "-",
+          role: user.role || "عميل",
+          type: logType || "تسجيل دخول",
+          loggedAt: now.toLocaleString("ar-EG"),
+          loggedAtDateKey: getCairoDateKey(now)
+        });
+        const trimmed = logs.slice(0, MAX_LOGIN_LOGS);
+        saveLocalArray(LOGIN_LOGS_KEY, trimmed);
+        return trimmed;
+      }
+
+      function getNextTarget(isAdmin) {
+        if (isAdmin) return ADMIN_PAGE_URL;
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const nextPage = params.get("next");
+          if (nextPage && /^[a-zA-Z0-9._-]+$/.test(nextPage)) return nextPage;
+          const savedRedirect = localStorage.getItem(REDIRECT_KEY);
+          if (savedRedirect && /^[a-zA-Z0-9._-]+$/.test(savedRedirect)) {
+            localStorage.removeItem(REDIRECT_KEY);
+            return savedRedirect;
+          }
+        } catch (e) {}
+        return "order.html";
+      }
+
+      async function setActiveAndRedirect(user, isAdmin, logType) {
+        const safeUser = {
+          site: SITE_NAME,
+          siteHost: SITE_HOST,
+          name: user.name,
+          phone: user.phone || "",
+          address: user.address || "",
+          role: user.role || (isAdmin ? "أدمن" : "عميل"),
+          createdAt: user.createdAt || ""
+        };
+        try {
+          localStorage.setItem(ACTIVE_ACCOUNT_KEY, JSON.stringify(safeUser));
+          localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(safeUser));
+          if (isAdmin) {
+            localStorage.setItem(ADMIN_SESSION_KEY, "true");
+            sessionStorage.setItem(ADMIN_VERIFIED_SESSION_KEY, safeUser.name);
+            sessionStorage.setItem(ADMIN_AUTH_KEY, JSON.stringify({
+              site: SITE_NAME,
+              siteHost: SITE_HOST,
+              loggedIn: true,
+              name: safeUser.name,
+              role: safeUser.role,
+              at: Date.now()
+            }));
+          } else {
+            localStorage.removeItem(ADMIN_SESSION_KEY);
+            sessionStorage.removeItem(ADMIN_VERIFIED_SESSION_KEY);
+            sessionStorage.removeItem(ADMIN_AUTH_KEY);
+          }
+        } catch (e) {}
+
+        const updatedLogs = recordLoginEvent(safeUser, logType || (isAdmin ? "دخول أدمن" : "تسجيل دخول"));
+        await syncAuthStateInBackground(getLocalUsers(), updatedLogs);
+        window.location.assign(getNextTarget(isAdmin));
+      }
+
+      tabLogin.addEventListener("click", function () {
+        tabLogin.classList.add("active");
+        tabRegister.classList.remove("active");
+        loginForm.style.display = "block";
+        registerForm.style.display = "none";
+        loginError.style.display = "none";
+        loginStatus.style.display = "none";
+      });
+
+      tabRegister.addEventListener("click", function () {
+        tabRegister.classList.add("active");
+        tabLogin.classList.remove("active");
+        registerForm.style.display = "block";
+        loginForm.style.display = "none";
+        registerError.style.display = "none";
+        registerStatus.style.display = "none";
+      });
+
+      loginForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        loginError.style.display = "none";
+        loginStatus.style.display = "block";
+        loginStatus.textContent = "جاري التحقق من الحساب...";
+
+        const identifierInput = (document.getElementById("loginPhone")?.value || "").trim();
+        const passInput = (document.getElementById("loginPassword")?.value || "").trim();
+
+        if (!identifierInput || !passInput) {
+          loginStatus.style.display = "none";
+          loginError.style.display = "block";
+          return;
+        }
+
+        const fixedAdmin = findFixedAdminMatch(identifierInput, passInput);
+        if (fixedAdmin) {
+          if (loginSubmitBtn) loginSubmitBtn.disabled = true;
+          loginStatus.textContent = "تم تسجيل دخول الأدمن بنجاح، جاري التحويل...";
+          await setActiveAndRedirect({ name: fixedAdmin.user, role: fixedAdmin.role }, true, "دخول أدمن");
+          return;
+        }
+
+        const localUsers = getLocalUsers();
+        let matched = localUsers.find(function (u) {
+          return matchesIdentifier(u, identifierInput) && String(u.password || "").trim() === passInput;
+        });
+
+        if (!matched) {
+          const cloudUsers = await fetchCloudUsers();
+          matched = cloudUsers.find(function (u) {
+            return matchesIdentifier(u, identifierInput) && String(u.password || "").trim() === passInput;
+          });
+        }
+
+        if (!matched) {
+          loginStatus.style.display = "none";
+          loginError.style.display = "block";
+          return;
+        }
+
+        if (loginSubmitBtn) loginSubmitBtn.disabled = true;
+        loginStatus.textContent = "تم تسجيل الدخول بنجاح، جاري التحويل...";
+        await setActiveAndRedirect(matched, false, "تسجيل دخول");
+      });
+
+      registerForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        registerError.style.display = "none";
+
+        const nameVal = (document.getElementById("regName")?.value || "").trim();
+        const phoneVal = (document.getElementById("regPhone")?.value || "").trim();
+        const passVal = (document.getElementById("regPassword")?.value || "").trim();
+        const confirmPassVal = (document.getElementById("regConfirmPassword")?.value || "").trim();
+        const addressVal = (document.getElementById("regAddress")?.value || "").trim();
+
+        if (!nameVal || !phoneVal || passVal.length < 4 || !addressVal) {
+          registerError.textContent = "من فضلك أكمل جميع البيانات بشكل صحيح (كلمة المرور 4 خانات على الأقل).";
+          registerError.style.display = "block";
+          return;
+        }
+
+        if (passVal !== confirmPassVal) {
+          registerError.textContent = "كلمة المرور وتأكيد كلمة المرور غير متطابقين.";
+          registerError.style.display = "block";
+          return;
+        }
+
+        const cloudUsers = await fetchCloudUsers();
+        const allUsers = mergeUsers(getLocalUsers(), cloudUsers);
+        const normNewPhone = normalizePhone(phoneVal);
+        if (normNewPhone && allUsers.some(u => normalizePhone(u.phone) === normNewPhone)) {
+          registerError.textContent = "رقم التليفون ده مسجل بحساب بالفعل؛ استخدم تبويب تسجيل الدخول.";
+          registerError.style.display = "block";
+          return;
+        }
+
+        if (registerSubmitBtn) registerSubmitBtn.disabled = true;
+        registerStatus.style.display = "block";
+        registerStatus.textContent = "تم إنشاء الحساب بنجاح، جاري التحويل...";
+
+        const newUser = {
+          site: SITE_NAME,
+          siteHost: SITE_HOST,
+          name: nameVal,
+          phone: phoneVal,
+          password: passVal,
+          address: addressVal,
+          createdAt: new Date().toLocaleString("ar-EG")
+        };
+
+        const updatedUsers = mergeUsers([newUser], allUsers);
+        saveLocalUsers(updatedUsers);
+        await setActiveAndRedirect(newUser, false, "إنشاء حساب ودخول");
+      });
+    })();
+  </script>
+  <script src="visitor-tracker.js"></script>
+</body>
+</html>

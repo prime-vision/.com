@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الخدمات - Prime Vision</title>
+  <style>
+    :root {
+      --bg-dark: #100f10;
+      --bg-card: #1a191b;
+      --bg-input: #141315;
+      --gold: #eab308;
+      --gold-bright: #facc15;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --line: rgba(255, 255, 255, 0.1);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      font-weight: 400;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 85% 8%, rgba(127, 29, 29, 0.18), transparent 36%),
+        radial-gradient(circle at 14% 12%, rgba(234, 179, 8, 0.11), transparent 42%),
+        var(--bg-dark);
+      min-height: 100vh;
+    }
+
+    header.navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 12px 28px;
+      background: rgba(16, 15, 16, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar nav ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .navbar nav ul li a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15.5px;
+      transition: color 0.2s ease;
+    }
+
+    .navbar nav ul li a:hover,
+    .navbar nav ul li a.active { color: var(--gold-bright); }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .brand-texts { display: flex; flex-direction: column; text-align: right; line-height: 1.2; }
+    .brand-texts strong { font-size: 18px; font-weight: 800; color: #fff; }
+    .brand-texts span { font-size: 11.5px; color: var(--muted); }
+
+    .brand-logo-img {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+      background: #100f10;
+    }
+
+    .brand-pv {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      display: grid;
+      place-items: center;
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 15px;
+      background: rgba(234, 179, 8, 0.08);
+    }
+
+    .page-wrap {
+      max-width: 1200px;
+      margin: 0 auto 52px;
+      padding: 30px 22px 0;
+    }
+
+    .services-head {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .services-head h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 700;
+      color: #d4d4d8;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .service-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 22px 20px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #242326, #19181b);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .service-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(234, 179, 8, 0.6);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .service-info {
+      text-align: right;
+      min-width: 0;
+    }
+
+    .service-info h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .service-info p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .service-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .icon-word { background: #1d4ed8; }
+    .icon-ppt { background: #ea580c; }
+    .icon-xls { background: #15803d; }
+    .icon-print { background: #475569; }
+    .icon-braille { background: #0f766e; }
+    .icon-braille-files { background: #4f46e5; }
+    .icon-logo { background: #ca8a04; }
+    .icon-covers { background: #7e22ce; }
+    .icon-ads { background: #d97706; }
+    .icon-books { background: #0284c7; }
+    .icon-notes { background: #db2777; }
+    .icon-summaries { background: #059669; }
+
+    .cta-wrap {
+      margin-top: 32px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-order-main {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 240px;
+      padding: 15px 34px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: var(--bg-dark);
+      font-size: 18px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 12px 28px rgba(234, 179, 8, 0.25);
+      transition: transform 0.2s ease;
+    }
+
+    .btn-order-main:hover {
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 1080px) {
+      .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      header.navbar { flex-wrap: wrap; gap: 12px; padding: 12px 16px; }
+      .navbar nav ul { gap: 14px; }
+      .services-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <nav>
+      <ul>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="login.html">تسجيل الدخول</a></li>
+        <li><a href="services.html" class="active">الخدمات</a></li>
+        <li><a href="order.html">لطلب الأوردر</a></li>
+        <li><a href="about.html">إحنا مين؟</a></li>
+      </ul>
+    </nav>
+
+    <a href="index.html" class="brand-mark">
+      <div class="brand-texts">
+        <strong>برايم فيجن</strong>
+        <span>Prime Vision</span>
+      </div>
+      <img
+        src="لوجو.png"
+        alt="شعار برايم فيجن - Prime Vision"
+        class="brand-logo-img"
+        onerror="handlePvServicesLogo(this, 'navFallbackPv')"
+      />
+      <div id="navFallbackPv" class="brand-pv" style="display:none;" aria-hidden="true">PV</div>
+    </a>
+  </header>
+
+  <main class="page-wrap">
+    <section class="services-head">
+      <h1>كل الخدمات المتاحة حالياً في Prime Vision</h1>
+    </section>
+
+    <section class="services-grid" aria-label="قائمة الخدمات">
+      <a href="order.html?service=%D9%88%D9%88%D8%B1%D8%AF" class="service-card">
+        <div class="service-info">
+          <h2>وورد</h2>
+          <p>كتابة وتنسيق أبحاث ومستندات</p>
+        </div>
+        <div class="service-icon icon-word">W</div>
+      </a>
+
+      <a href="order.html?service=%D8%A8%D8%A7%D9%88%D8%B1%D8%A8%D9%88%D9%8A%D9%86%D8%AA" class="service-card">
+        <div class="service-info">
+          <h2>باوربوينت</h2>
+          <p>عروض تقديمية احترافية</p>
+        </div>
+        <div class="service-icon icon-ppt">P</div>
+      </a>
+
+      <a href="order.html?service=%D8%A5%D9%83%D8%B3%D9%8A%D9%84" class="service-card">
+        <div class="service-info">
+          <h2>إكسيل</h2>
+          <p>جداول ومعادلات وتقارير</p>
+        </div>
+        <div class="service-icon icon-xls">X</div>
+      </a>
+
+      <a href="order.html?service=%D8%B7%D8%A8%D8%A7%D8%B9%D8%A9%20%D8%B9%D8%A7%D8%AF%D9%8A%D8%A9" class="service-card">
+        <div class="service-info">
+          <h2>طباعة عادية</h2>
+          <p>طباعة ورقية أبيض وأسود وألوان</p>
+        </div>
+        <div class="service-icon icon-print">🖨️</div>
+      </a>
+
+      <a href="order.html?service=%D8%B7%D8%A8%D8%A7%D8%B9%D8%A9%20%D8%A8%D8%B1%D8%A7%D9%8A%D9%84" class="service-card">
+        <div class="service-info">
+          <h2>طباعة برايل</h2>
+          <p>طباعة كتب ومذكرات بطريقة برايل</p>
+        </div>
+        <div class="service-icon icon-braille">📖</div>
+      </a>
+
+      <a href="order.html?service=%D8%B9%D9%85%D9%84%20%D9%85%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A8%D8%B1%D8%A7%D9%8A%D9%84" class="service-card">
+        <div class="service-info">
+          <h2>عمل ملفات البرايل</h2>
+          <p>تحويل وإعداد الملفات للطباعة</p>
+        </div>
+        <div class="service-icon icon-braille-files">📄</div>
+      </a>
+
+      <a href="order.html?service=%D8%B9%D9%85%D9%84%20%D9%84%D9%88%D8%AC%D9%88" class="service-card">
+        <div class="service-info">
+          <h2>عمل لوجو</h2>
+          <p>شعارات وهوية بصرية</p>
+        </div>
+        <div class="service-icon icon-logo">✒️</div>
+      </a>
+
+      <a href="order.html?service=%D8%B9%D9%85%D9%84%20%D8%A3%D8%BA%D9%84%D9%81%D8%A9%20%D9%84%D9%84%D9%83%D8%AA%D8%A8" class="service-card">
+        <div class="service-info">
+          <h2>عمل أغلفة للكتب</h2>
+          <p>تصميم أغلفة كتب مميزة</p>
+        </div>
+        <div class="service-icon icon-covers">📚</div>
+      </a>
+
+      <a href="order.html?service=%D8%B9%D9%85%D9%84%20%D8%A5%D8%B9%D9%84%D8%A7%D9%86%D8%A7%D8%AA" class="service-card">
+        <div class="service-info">
+          <h2>عمل إعلانات</h2>
+          <p>تصاميم دعائية وسوشيال ميديا</p>
+        </div>
+        <div class="service-icon icon-ads">📢</div>
+      </a>
+
+      <a href="order.html?service=%D9%83%D8%AA%D8%A8" class="service-card">
+        <div class="service-info">
+          <h2>كتب</h2>
+          <p>طباعة وتجليد وتنسيق كتب</p>
+        </div>
+        <div class="service-icon icon-books">📕</div>
+      </a>
+
+      <a href="order.html?service=%D9%85%D9%84%D8%A7%D8%B2%D9%85%20%D9%84%D9%84%D9%85%D8%AF%D8%B1%D8%B3%D9%8A%D9%86" class="service-card">
+        <div class="service-info">
+          <h2>ملازم للمدرسين</h2>
+          <p>تجهيز وطباعة وتغليف ملازم دراسية</p>
+        </div>
+        <div class="service-icon icon-notes">📒</div>
+      </a>
+
+      <a href="order.html?service=%D9%85%D9%84%D8%AE%D8%B5%D8%A7%D8%AA" class="service-card">
+        <div class="service-info">
+          <h2>ملخصات</h2>
+          <p>ملخصات مراجعة وبنوك أسئلة منظمة</p>
+        </div>
+        <div class="service-icon icon-summaries">📝</div>
+      </a>
+    </section>
+
+    <div class="cta-wrap">
+      <a href="order.html" class="btn-order-main">اطلب خدمتك الآن</a>
+    </div>
+
+    <footer style="text-align: center; padding: 22px 16px; margin-top: 34px; border-top: 1px solid rgba(234, 179, 8, 0.25); background: linear-gradient(180deg, rgba(26, 25, 27, 0.96), rgba(16, 15, 16, 0.99)); border-radius: 18px;">
+      <p style="font-size: 13.5px; color: #f4f4f5; margin: 0 0 8px; font-weight: 600;">
+        برايم فيجن | Prime Vision © جميع الحقوق محفوظه
+      </p>
+      <p style="font-size: 13.5px; color: #a1a1aa; direction: ltr; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;">
+        <span>&lt; Developed By&gt;</span>
+        <a href="https://wa.me/201044010852" target="_blank" rel="noopener noreferrer"
+           style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: rgba(234, 179, 8, 0.14); color: #facc15; font-weight: 700; text-decoration: none; border: 1px solid rgba(234, 179, 8, 0.35); transition: all 0.2s ease;"
+           onmouseover="this.style.backgroundColor='#eab308'; this.style.color='#100f10'; this.style.transform='translateY(-1px)';"
+           onmouseout="this.style.backgroundColor='rgba(234, 179, 8, 0.14)'; this.style.color='#facc15'; this.style.transform='translateY(0)';">
+          <span>💬</span>
+          <span>Prime Vision</span>
+        </a>
+        <span>&lt;All Copy Rights Reserved @2027&gt;</span>
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    window.handlePvServicesLogo = function (img, fallbackId) {
+      var list = ["logo.png", "logo.jpg", "logo.jpeg", "images/logo.png", "images/logo.jpg"];
+      var idx = Number(img.dataset.i || 0);
+      if (idx < list.length) {
+        img.dataset.i = String(idx + 1);
+        img.src = list[idx];
+      } else {
+        img.style.display = "none";
+        var fb = document.getElementById(fallbackId);
+        if (fb) fb.style.display = "grid";
+      }
+    };
+  </script>
+  <script src="visitor-tracker.js"></script>
+</body>
+</html>

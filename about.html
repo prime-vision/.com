@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إحنا مين؟ | Prime Vision</title>
+  <style>
+    :root {
+      --bg-dark: #100f10;
+      --bg-card: #1a191b;
+      --bg-card-hover: #222024;
+      --gold: #eab308;
+      --gold-bright: #facc15;
+      --gold-dim: rgba(234, 179, 8, 0.22);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --line: rgba(255, 255, 255, 0.09);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 82% 10%, rgba(127, 29, 29, 0.2), transparent 38%),
+        radial-gradient(circle at 18% 0%, rgba(234, 179, 8, 0.09), transparent 40%),
+        var(--bg-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    header.navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 12px 28px;
+      background: rgba(16, 15, 16, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar nav ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .navbar nav ul li a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15.5px;
+      transition: color 0.2s ease;
+    }
+
+    .navbar nav ul li a:hover,
+    .navbar nav ul li a.active {
+      color: var(--gold-bright);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .brand-texts {
+      display: flex;
+      flex-direction: column;
+      text-align: right;
+      line-height: 1.2;
+    }
+
+    .brand-texts strong { font-size: 18px; font-weight: 800; color: #ffffff; }
+    .brand-texts span { font-size: 11.5px; color: var(--muted); }
+
+    .brand-logo-img {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+      background: #100f10;
+      flex-shrink: 0;
+    }
+
+    .brand-pv {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      display: grid;
+      place-items: center;
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 15px;
+      background: rgba(234, 179, 8, 0.08);
+      flex-shrink: 0;
+    }
+
+    .page-wrap {
+      max-width: 1080px;
+      margin: 0 auto 48px;
+      padding: 36px 20px 0;
+      animation: fadeUp 0.5s ease-out both;
+    }
+
+    .hero-head {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .hero-logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      padding: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(234, 179, 8, 0.24), transparent 72%);
+      border: 1.5px solid rgba(234, 179, 8, 0.45);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-logo-img {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #100f10;
+    }
+
+    .hero-logo-pv {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      background: #1a191b;
+    }
+
+    .hero-head h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 38px);
+      color: var(--gold-bright);
+      font-weight: 800;
+    }
+
+    .hero-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15.5px;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .dark-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .dark-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold-dim);
+      background: var(--bg-card-hover);
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .card-copy h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .card-copy p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.25);
+    }
+
+    .card-link {
+      align-self: flex-start;
+      color: var(--gold-bright);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: rgba(234, 179, 8, 0.08);
+      border: 1px solid rgba(234, 179, 8, 0.2);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .card-link:hover {
+      background: var(--gold);
+      color: var(--bg-dark);
+    }
+
+    .connect-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .connect-panel h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      color: var(--gold-bright);
+    }
+
+    .connect-panel span.sub {
+      display: block;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .social-row {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .social-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .social-btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.95;
+    }
+
+    .social-btn svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
+    .btn-ig { background: #e1306c; }
+    .btn-fb { background: #1877f2; }
+    .btn-yt { background: #dc2626; }
+    .btn-wa { background: #16a34a; }
+    .btn-wa-channel { background: #15803d; border-color: rgba(74, 222, 128, 0.35); }
+    .btn-call { background: #ea580c; }
+    .btn-mail { background: #334155; }
+
+    .scroll-top-btn {
+      position: fixed;
+      left: 22px;
+      bottom: 22px;
+      z-index: 99;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      background: var(--bg-card);
+      color: var(--gold-bright);
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .scroll-top-btn.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+    @media (max-width: 920px) {
+      .pillars-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      header.navbar { flex-wrap: wrap; gap: 12px; padding: 12px 16px; }
+      .navbar nav ul { gap: 14px; }
+      .navbar nav ul li a { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <nav>
+      <ul>
+        <li><a href="index.html">الرئيسية</a></li>
+        <li><a href="login.html">تسجيل الدخول</a></li>
+        <li><a href="services.html">الخدمات</a></li>
+        <li><a href="order.html">لطلب الأوردر</a></li>
+        <li><a href="about.html" class="active">إحنا مين؟</a></li>
+      </ul>
+    </nav>
+
+    <a href="index.html" class="brand-mark">
+      <div class="brand-texts">
+        <strong>برايم فيجن</strong>
+        <span>Prime Vision</span>
+      </div>
+      <img
+        src="لوجو.png"
+        alt="شعار برايم فيجن - Prime Vision"
+        class="brand-logo-img"
+        id="navLogoImg"
+        data-fallback-id="navFallbackPv"
+      />
+      <div id="navFallbackPv" class="brand-pv" style="display:none;" aria-hidden="true">PV</div>
+    </a>
+  </header>
+
+  <main class="page-wrap">
+    <section class="hero-head">
+      <div class="hero-logo-wrap">
+        <img
+          src="لوجو.png"
+          alt="شعار برايم فيجن - Prime Vision"
+          class="hero-logo-img"
+          id="heroLogoImg"
+          data-fallback-id="heroFallbackPv"
+        />
+        <div id="heroFallbackPv" class="hero-logo-pv" style="display:none;" aria-hidden="true">PV</div>
+      </div>
+      <h1>إحنا مين؟</h1>
+      <p>كل التفاصيل عن خدمات الطباعة والبرايل والتصميم والكمبيوتر في برايم فيجن</p>
+    </section>
+
+    <section class="pillars-grid" aria-label="محاور برايم فيجن">
+      <article class="dark-card">
+        <div class="card-top-row">
+          <div class="card-copy">
+            <h2>طباعة بجودة ووضوح</h2>
+            <p>ننفذ مختلف أعمال الطباعة العادية والبرايل بدقة عالية، وتشطيب نظيف يناسب الاستخدام اليومي والكتب والمستندات.</p>
+          </div>
+          <div class="card-icon" aria-hidden="true">🖨️</div>
+        </div>
+        <a href="services.html" class="card-link">استكشف الخدمات ←</a>
+      </article>
+
+      <article class="dark-card">
+        <div class="card-top-row">
+          <div class="card-copy">
+            <h2>جميع أنواع الكتب واللغات</h2>
+            <p>نقدم طباعة البرايل والكتب بلغات متعددة مثل العربي والإنجليزي والإيطالي وغيرها بدقة عالية.</p>
+          </div>
+          <div class="card-icon" aria-hidden="true">📖</div>
+        </div>
+        <a href="order.html" class="card-link">اطلب أوردرك الآن ←</a>
+      </article>
+
+      <article class="dark-card">
+        <div class="card-top-row">
+          <div class="card-copy">
+            <h2>أوفيس، طباعة، وتصميم</h2>
+            <p>إلى جانب الطباعة والبرايل، ننفذ ملفات وورد وباوربوينت وإكسيل، وتصميم لوجوهات وأغلفة وإعلانات بجودة عالية.</p>
+          </div>
+          <div class="card-icon" aria-hidden="true">🎨</div>
+        </div>
+        <a href="#contactPanel" class="card-link">تواصل معنا ←</a>
+      </article>
+    </section>
+
+    <section class="connect-panel" id="contactPanel" aria-label="بيانات التواصل">
+      <div>
+        <h2>تواصل مع برايم فيجن</h2>
+        <span class="sub">واتساب واتصال مباشر: 01044010852</span>
+      </div>
+      <div class="social-row">
+        <a href="https://www.instagram.com/me651352?knvt=MTZodjJnaXMwNW51OQ==" target="_blank" rel="noopener noreferrer" class="social-btn btn-ig" aria-label="الانستجرام">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+          <span>انستجرام</span>
+        </a>
+        <a href="https://www.facebook.com/share/1Fo2DNJfGP/" target="_blank" rel="noopener noreferrer" class="social-btn btn-fb" aria-label="فيسبوك">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.2l.8-3H13V9.5c0-.28.22-.5.5-.5z"/></svg>
+          <span>فيسبوك</span>
+        </a>
+        <a href="https://youtube.com/@al-khatal-modee1?si=D4ak4vgXmQAcZCik" target="_blank" rel="noopener noreferrer" class="social-btn btn-yt" aria-label="قناة يوتيوب">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+          <span>قناة يوتيوب</span>
+        </a>
+        <a href="https://wa.me/201044010852" target="_blank" rel="noopener noreferrer" class="social-btn btn-wa" aria-label="واتساب">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.77 14.02c-.24.68-1.41 1.3-1.94 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.73-.65-3.04-1.31-5.03-4.37-5.18-4.57-.15-.2-1.24-1.65-1.24-3.15s.79-2.23 1.07-2.53c.28-.3.61-.38.81-.38.2 0 .41 0 .59.01.19.01.44-.07.69.53.25.6.85 2.08.92 2.23.08.15.13.32.03.52-.1.2-.15.32-.3.5-.15.18-.31.4-.45.53-.15.15-.31.31-.13.61.18.3.79 1.31 1.7 2.12 1.17 1.04 2.15 1.37 2.45 1.52.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.28.1 1.76.83 2.06.98.3.15.5.23.58.36.08.13.08.76-.16 1.44z"/></svg>
+          <span>واتساب</span>
+        </a>
+        <a href="https://whatsapp.com/channel/0029VbCIqCW9sBI0wj3OVP2i" target="_blank" rel="noopener noreferrer" class="social-btn btn-wa-channel" aria-label="قناة الواتساب">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4a1 1 0 0 0 1 1h2.3l4.2 3.5a1 1 0 0 0 1.6-.77V6.27a1 1 0 0 0-1.6-.77L6.3 9H4a1 1 0 0 0-1 1zm13.5 2a3.5 3.5 0 0 0-1.7-3v6a3.5 3.5 0 0 0 1.7-3zm2.8-5.66a1 1 0 0 0-1.4 1.42 5.5 5.5 0 0 1 0 8.48 1 1 0 0 0 1.4 1.42 7.5 7.5 0 0 0 0-11.32z"/></svg>
+          <span>قناة الواتساب</span>
+        </a>
+        <a href="tel:01044010852" class="social-btn btn-call" aria-label="اتصال">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79a15.053 15.053 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+          <span>اتصال</span>
+        </a>
+        <a href="mailto:alkhatalmodee1@gmail.com" class="social-btn btn-mail" aria-label="الإيميل">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          <span dir="ltr">alkhatalmodee1@gmail.com</span>
+        </a>
+      </div>
+    </section>
+
+    <footer style="text-align: center; padding: 22px 16px; margin-top: 34px; border-top: 1px solid rgba(234, 179, 8, 0.25); background: linear-gradient(180deg, rgba(26, 25, 27, 0.96), rgba(16, 15, 16, 0.99)); border-radius: 18px;">
+      <p style="font-size: 13.5px; color: #f4f4f5; margin: 0 0 8px; font-weight: 600;">
+        برايم فيجن | Prime Vision © جميع الحقوق محفوظه
+      </p>
+      <p style="font-size: 13.5px; color: #a1a1aa; direction: ltr; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;">
+        <span>&lt; Developed By&gt;</span>
+        <a href="https://wa.me/201044010852" target="_blank" rel="noopener noreferrer"
+           style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: rgba(234, 179, 8, 0.14); color: #facc15; font-weight: 700; text-decoration: none; border: 1px solid rgba(234, 179, 8, 0.35); transition: all 0.2s ease;"
+           onmouseover="this.style.backgroundColor='#eab308'; this.style.color='#100f10'; this.style.transform='translateY(-1px)';"
+           onmouseout="this.style.backgroundColor='rgba(234, 179, 8, 0.14)'; this.style.color='#facc15'; this.style.transform='translateY(0)';">
+          <span>💬</span>
+          <span>Prime Vision</span>
+        </a>
+        <span>&lt;All Copy Rights Reserved @2027&gt;</span>
+      </p>
+    </footer>
+  </main>
+
+  <button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="العودة لأعلى الصفحة" title="أعلى الصفحة">↑</button>
+
+  <script src="visitor-tracker.js"></script>
+  <script>
+    (function () {
+      const FALLBACK_SRCS = [
+        encodeURI("لوجو.png"),
+        "logo.png",
+        "logo.jpg",
+        "logo.jpeg",
+        "logo.webp",
+        "images/logo.png",
+        "images/logo.jpg"
+      ];
+
+      function wireLogoFallback(img) {
+        if (!img || img.dataset.wired === "1") return;
+        img.dataset.wired = "1";
+        img.dataset.step = "0";
+
+        const showFallback = () => {
+          img.alt = "";
+          img.style.display = "none";
+          const fbId = img.getAttribute("data-fallback-id");
+          const fb = fbId ? document.getElementById(fbId) : null;
+          if (fb) fb.style.display = "grid";
+        };
+
+        const tryNext = () => {
+          const step = Number(img.dataset.step || "0");
+          if (step < FALLBACK_SRCS.length) {
+            img.dataset.step = String(step + 1);
+            img.src = FALLBACK_SRCS[step];
+          } else {
+            showFallback();
+          }
+        };
+
+        img.addEventListener("error", tryNext);
+        if (img.complete && img.naturalWidth === 0) {
+          tryNext();
+        }
+      }
+
+      document.querySelectorAll("img[data-fallback-id]").forEach(wireLogoFallback);
+
+      const topBtn = document.getElementById("scrollTopBtn");
+      window.addEventListener("scroll", () => {
+        topBtn?.classList.toggle("is-visible", window.scrollY > 260);
+      }, { passive: true });
+      topBtn?.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prime Vision | برايم فيجن</title>
+  <style>
+    :root {
+      --bg: #07080a;
+      --card: rgba(15, 29, 46, 0.86);
+      --card-hover: rgba(22, 43, 68, 0.96);
+      --line: rgba(226, 232, 240, 0.72);
+      --gold: #eab308;
+      --gold-bright: #facc15;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Tahoma, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      margin: 0 auto;
+      position: relative;
+      background: var(--bg);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.75);
+      padding-bottom: 36px;
+    }
+
+    .hero-banner {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      overflow: hidden;
+      background: #0b0d12;
+    }
+
+    .hero-banner img.hero-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .hero-pv-fallback {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-size: 76px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      background: radial-gradient(circle at 50% 35%, rgba(234, 179, 8, 0.22), #090b0f 72%);
+    }
+
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(7, 8, 10, 0.18) 0%,
+        rgba(7, 8, 10, 0.35) 50%,
+        rgba(7, 8, 10, 0.96) 92%,
+        #07080a 100%
+      );
+      pointer-events: none;
+    }
+
+    .top-bar {
+      position: absolute;
+      top: 14px;
+      inset-inline: 14px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(248, 250, 252, 0.92);
+      color: #0f172a;
+      text-decoration: none;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .icon-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .profile-block {
+      position: relative;
+      z-index: 4;
+      margin-top: -68px;
+      padding: 0 18px;
+      text-align: center;
+    }
+
+    .profile-title {
+      margin: 0;
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.85);
+    }
+
+    .profile-sub {
+      margin: 8px 0 0;
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .mini-icons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin: 18px 0 22px;
+    }
+
+    .mini-icons a {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .mini-icons a:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
+    .mini-icons svg { width: 20px; height: 20px; fill: currentColor; }
+
+    .links-stack {
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .beacons-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      color: #fff;
+      text-decoration: none;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .beacons-link:hover {
+      transform: translateY(-2px);
+      background: var(--card-hover);
+      border-color: var(--gold-bright);
+    }
+
+    .link-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 900;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .link-thumb svg { width: 26px; height: 26px; fill: currentColor; }
+
+    .thumb-site { background: linear-gradient(135deg, #ca8a04, #eab308); color: #100f10; }
+    .thumb-ig   { background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045); }
+    .thumb-fb   { background: #1877f2; }
+    .thumb-yt   { background: #dc2626; }
+    .thumb-wa   { background: #16a34a; }
+    .thumb-wac  { background: #15803d; }
+    .thumb-call { background: #ea580c; }
+    .thumb-mail { background: #334155; }
+
+    .link-label {
+      flex: 1;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .link-label small {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .link-dots {
+      width: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .toast {
+      margin: 14px 16px 0;
+      text-align: center;
+      font-size: 13px;
+      color: #86efac;
+      font-weight: 700;
+      min-height: 20px;
+    }
+
+    .bottom-tag {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="hero-banner">
+      <div class="top-bar">
+        <a href="order.html" class="pill-btn">اطلب الآن</a>
+        <button type="button" class="icon-circle-btn" id="shareBtn" aria-label="مشاركة الرابط" title="نسخ الرابط">⋮</button>
+      </div>
+
+      <img src="لوجو.png" alt="برايم فيجن - Prime Vision" class="hero-photo" id="heroPhoto" />
+      <div id="heroFallback" class="hero-pv-fallback" style="display:none;" aria-hidden="true">PV</div>
+    </div>
+
+    <div class="profile-block">
+      <h1 class="profile-title">Prime Vision</h1>
+      <p class="profile-sub">كل اللي أنت عايز تعرفه عن برايم فيجن .. طباعة، برايل، وتصميم ☕</p>
+
+      <div class="mini-icons" aria-label="روابط سريعة">
+        <a href="https://www.instagram.com/me651352?knvt=MTZodjJnaXMwNW51OQ==" target="_blank" rel="noopener noreferrer" aria-label="انستجرام">
+          <svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+        </a>
+        <a href="https://www.facebook.com/share/1Fo2DNJfGP/" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك">
+          <svg viewBox="0 0 24 24"><path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.2l.8-3H13V9.5c0-.28.22-.5.5-.5z"/></svg>
+        </a>
+        <a href="https://youtube.com/@al-khatal-modee1?si=D4ak4vgXmQAcZCik" target="_blank" rel="noopener noreferrer" aria-label="يوتيوب">
+          <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="links-stack">
+      <a href="index.html" class="beacons-link">
+        <span class="link-thumb thumb-site">PV</span>
+        <span class="link-label">الموقع الرسمي<small>الخدمات والطلبات</small></span>
+        <span class="link-dots">⋮</span>
+      </a>
+
+      <a href="https://www.instagram.com/me651352?knvt=MTZodjJnaXMwNW51OQ==" target="_blank" rel="noopener noreferrer" class="beacons-link">
+        <span class="link-thumb thumb-ig">
+          <svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+        </span>
+        <span class="link-label">Instagram<small>@me651352</small></span>
+        <span class="link-dots">⋮</span>
+      </a>
+
+      <a href="https://www.facebook.com/share/1Fo2DNJfGP/" target="_blank" rel="noopener noreferrer" class="beacons-link">
+        <span class="link-thumb thumb-fb">
+          <svg viewBox="0 0 24 24"><path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.2l.8-3H13V9.5c0-.28.22-.5.5-.5z"/></svg>
+        </span>
+        <span class="link-label">Facebook<small>صفحة Prime Vision</small></span>
+        <span class="link-dots">⋮</span>
+      </a>
+
+      <a href="https://youtube.com/@al-khatal-modee1?si=D4ak4vgXmQAcZCik" target="_blank" rel="noopener noreferrer" class="beacons-link">
+        <span class="link-thumb thumb-yt">
+          <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+        </span>
+        <span class="link-label">YouTube<small>قناة Prime Vision</small></span>
+        <span class="link-dots">⋮</span>
+      </a>
+
+      <a href="https://wa.me/201044010852" target="_blank" rel="noopener noreferrer" class="beacons-link">
+        <span class="link-thumb thumb-wa">
+          <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.77 14.02c-.24.68-1.41 1.3-1.94 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.73-.65-3.04-1.31-5.03-4.37-5.18-4.57-.15-.2-1.24-1.65-1.24-3.15s.79-2.23 1.07-2.53c.28-.3.61-.38.81-.38.2 0 .41 0 .59.01.19.01.44-.07.69.53.25.6.85 2.08.92 2.23.08.15.13.32.03.52-.1.2-.15.32-.3.5-.15.18-.31.4-.45.53-.15.15-.31.31-.13.61.18.3.79 1.31 1.7 2.12 1.17 1.04 2.15 1.37 2.45 1.52.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.28.1 1.76.83 2.06.98.3.15.5.23.58.36.08.13.08.76-.16 1.44z"/></svg>
+        </span>
+        <span class="link-label">WhatsApp<small>01044010852</small></span>
+        <span class="link-dots">⋮</span>
+      </a>
+
+      <a href="https://whatsapp.com/channel/0029VbCIqCW9sBI0wj3OVP2i" target="_blank" rel="noopener noreferrer" class="beacons-link">
+        <span class="link-thumb thumb-wac">
+          <svg viewBox="0 0 24 24"><path d="M3 10v4a1 1 0 0 0 1 1h2.3l4.2 3.5a1 1 0 0 0 1.6-.77V6.27a1 1 0 0 0-1.6-.77L6.3 9H4a1 1 0 0 0-1 1zm13.5 2a3.5 3.5 0 0 0-1.7-3v6a3.5 3.5 0 0 0 1.7-3zm2.8-5.66a1 1 0 0 0-1.4 1.42 5.5 5.5 0 0 1 0 8.48 1 1 0 0 0 1.4 1.42 7.5 7.5 0 0 0 0-11.32z"/></svg>
+        </span>
+        <span class="link-label">قناة الواتساب<small>أحدث الأخبار والعروض</small></span>
+        <span class="link-dots">⋮</span>
+      </a>
+
+      <a href="tel:01044010852" class="beacons-link">
+        <span class="link-thumb thumb-call">
+          <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+        </span>
+        <span class="link-label">اتصال مباشر<small>01044010852</small></span>
+        <span class="link-dots">⋮</span>
+      </a>
+
+      <a href="mailto:primevision@example.com" class="beacons-link">
+        <span class="link-thumb thumb-mail">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        </span>
+        <span class="link-label">Email<small dir="ltr">primevision@example.com</small></span>
+        <span class="link-dots">⋮</span>
+      </a>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="bottom-tag">برايم فيجن | Prime Vision © 2027</div>
+  </div>
+
+  <script>
+    (function () {
+      const img = document.getElementById("heroPhoto");
+      const fb = document.getElementById("heroFallback");
+      const fallbacks = ["logo.png", "logo.jpg", "logo.jpeg", "images/logo.png", "images/logo.jpg"];
+      let step = 0;
+
+      function showFallback() {
+        if (img) img.style.display = "none";
+        if (fb) fb.style.display = "grid";
+      }
+
+      if (img) {
+        img.addEventListener("error", () => {
+          if (step < fallbacks.length) {
+            img.src = fallbacks[step++];
+          } else {
+            showFallback();
+          }
+        });
+        if (img.complete && img.naturalWidth === 0) showFallback();
+      }
+
+      document.getElementById("shareBtn")?.addEventListener("click", async () => {
+        const toast = document.getElementById("toast");
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          if (toast) toast.textContent = "تم نسخ رابط الصفحة.";
+        } catch (_) {
+          if (toast) toast.textContent = window.location.href;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
