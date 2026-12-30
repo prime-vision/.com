@@ -448,7 +448,6 @@
     </div>
 
     <section class="panel">
-      <!-- صفحة 1: بيانات العميل -->
       <div class="step-page is-active" id="page1">
         <div class="fields-grid">
           <div class="field-group full">
@@ -481,7 +480,6 @@
         </div>
       </div>
 
-      <!-- صفحة 2: الخدمة والتفاصيل -->
       <div class="step-page" id="page2">
         <div class="quick-cards-grid" role="group" aria-label="اختيار سريع للخدمات">
           <button type="button" class="quick-service-card" data-service="كتب">
@@ -559,7 +557,6 @@
         </div>
       </div>
 
-      <!-- صفحة 3: الإيصال الصوري -->
       <div class="step-page" id="page3">
         <div class="receipt-box">
           <canvas id="receiptCanvas" width="980" height="660"></canvas>
@@ -571,7 +568,6 @@
         </div>
       </div>
 
-      <!-- صفحة 4: تأكيد الطلب -->
       <div class="step-page" id="page4">
         <div class="confirm-card">
           <div class="confirm-badge" id="confirmBadge">جاهز للتأكيد</div>
@@ -646,12 +642,13 @@
     (function () {
       const SITE_NAME = "Prime Vision";
       const SITE_HOST = (window.location.hostname || "local").toLowerCase();
-      // الأفضل تخصيص Bin مستقل لـ Prime Vision في npoint.io لمنع أي اختلاط سحابي
-      const CLOUD_URL = "https://api.npoint.io/5d384f067a8054856ee7";
+      // موحد مع admin.html لضمان قراءة نفس الحالات المخصصة من السحابة
+      const CLOUD_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
       const WHATSAPP_NUMBER = "201044010852";
       const ORDER_PREFIX = "PV8422";
       const COUNTER_KEY = "pv_order_seq_84220";
       const HISTORY_KEY = "pv_orders_history_84220";
+      const STAGES = ["تم استلام الطلب", "قيد التجهيز", "خرج للتوصيل", "تم التوصيل"];
 
       try {
         localStorage.removeItem("alkhat_order_seq_8420");
@@ -662,18 +659,34 @@
 
       function isPvOrder(o) {
         if (!o || typeof o !== "object") return false;
-        const code = String(o.code || "").trim().toUpperCase();
-        const site = String(o.site || "").trim().toLowerCase();
+        const code = String(o.code || o.id || "").trim().toUpperCase();
         const hay = [
           o.site, o.siteHost, o.origin, o.source,
-          o.code, o.customer_name, o.name, o.service_type, o.service
+          code, o.customer_name, o.customerName, o.name, o.service_type, o.service
         ].join(" ").toLowerCase();
 
         if (/creative|creative-art|braille|alkhat|khat|modee|مضيء|منير|كرييتف/.test(hay)) return false;
         if (o.siteHost && SITE_HOST !== "local" && String(o.siteHost).toLowerCase() !== SITE_HOST) return false;
-        if (site && site !== "prime vision") return false;
-        if (code && !code.startsWith(ORDER_PREFIX)) return false;
+        if (code && !code.startsWith("PV") && !code.startsWith("ADM-")) return false;
         return true;
+      }
+
+      function resolveOrderStageText(o) {
+        if (!o || typeof o !== "object") return "تم التأكيد";
+        const custom = String(o.customStage || o.custom_stage || o.stage || "").trim();
+        if (custom && !STAGES.includes(custom) && !custom.startsWith("تم التأكيد")) {
+          return custom;
+        }
+        const rawStatus = String(o.status || "").trim();
+        if (rawStatus && !STAGES.includes(rawStatus) && !rawStatus.startsWith("تم التأكيد")) {
+          return rawStatus;
+        }
+        if (custom) return custom;
+        if (Number.isFinite(Number(o.stageIndex))) {
+          const idx = Number(o.stageIndex);
+          if (idx >= 0 && idx < STAGES.length) return STAGES[idx];
+        }
+        return rawStatus || "تم التأكيد";
       }
 
       const tabs = Array.from(document.querySelectorAll(".wizard-tab"));
@@ -733,10 +746,11 @@
 
       function saveLocalHistory(entry) {
         const list = loadLocalHistory();
-        const idx = list.findIndex((item) => item.code === entry.code);
-        if (idx >= 0) list[idx] = entry;
-        else list.push(entry);
-        const seq = Number.isFinite(Number(entry.seq)) ? Number(entry.seq) : seqFromCode(entry.code);
+        const code = String(entry.code || entry.id || "");
+        const idx = list.findIndex((item) => String(item.code || item.id || "") === code);
+        if (idx >= 0) list[idx] = Object.assign({}, list[idx], entry, { code });
+        else list.push(Object.assign({}, entry, { code }));
+        const seq = Number.isFinite(Number(entry.seq)) ? Number(entry.seq) : seqFromCode(code);
         list.sort((a, b) => (Number(a.seq ?? seqFromCode(a.code)) - Number(b.seq ?? seqFromCode(b.code))));
         localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
         localStorage.setItem(COUNTER_KEY, String(Math.max(getLocalLastSeq(), seq)));
@@ -748,9 +762,11 @@
           site: SITE_NAME,
           siteHost: SITE_HOST,
           orders: Array.isArray(src.orders) ? src.orders : [],
+          adminOrders: Array.isArray(src.adminOrders) ? src.adminOrders : [],
+          deletedOrders: Array.isArray(src.deletedOrders) ? src.deletedOrders : [],
           users: Array.isArray(src.users) ? src.users : [],
-          visitors: Array.isArray(src.visitors) ? src.visitors : [],
-          logins: Array.isArray(src.logins) ? src.logins : []
+          visitorLogs: Array.isArray(src.visitorLogs) ? src.visitorLogs : (Array.isArray(src.visitors) ? src.visitors : []),
+          loginLogs: Array.isArray(src.loginLogs) ? src.loginLogs : (Array.isArray(src.logins) ? src.logins : [])
         };
       }
 
@@ -771,7 +787,7 @@
         try {
           const state = await loadCloudState();
           state.orders.filter(isPvOrder).forEach((o) => {
-            const s = Number.isFinite(Number(o.seq)) ? Number(o.seq) : seqFromCode(o.code);
+            const s = Number.isFinite(Number(o.seq)) ? Number(o.seq) : seqFromCode(o.code || o.id);
             if (s >= 0) maxSeq = Math.max(maxSeq, s);
           });
         } catch (_) {}
@@ -784,15 +800,18 @@
         saveLocalHistory(cleanEntry);
         try {
           const state = await loadCloudState();
-          const idx = state.orders.findIndex((o) => o.code === cleanEntry.code);
+          const idx = state.orders.findIndex((o) => String(o.code || o.id || "") === String(cleanEntry.code));
           const cloudOrder = {
+            id: cleanEntry.code,
             site: SITE_NAME,
             siteHost: SITE_HOST,
             seq: cleanEntry.seq,
             code: cleanEntry.code,
             customer_name: cleanEntry.name,
+            customerName: cleanEntry.name,
             name: cleanEntry.name,
             phone1: cleanEntry.phone1,
+            phone: cleanEntry.phone1,
             phone2: cleanEntry.phone2,
             delivery_type: cleanEntry.delivery,
             delivery: cleanEntry.delivery,
@@ -805,11 +824,13 @@
             quantity: Number(cleanEntry.qty || 1),
             qty: Number(cleanEntry.qty || 1),
             notes: cleanEntry.notes || "",
+            stageIndex: 0,
+            customStage: "",
             status: cleanEntry.status,
             created_at: new Date().toISOString(),
             time: cleanEntry.time
           };
-          if (idx >= 0) state.orders[idx] = cloudOrder;
+          if (idx >= 0) state.orders[idx] = Object.assign({}, state.orders[idx], cloudOrder);
           else state.orders.unshift(cloudOrder);
 
           const res = await fetch(CLOUD_URL, {
@@ -831,8 +852,8 @@
 
         const matchList = (list) => list.filter((item) => {
           if (!isPvOrder(item)) return false;
-          const code = String(item.code || "").toUpperCase();
-          const p1 = normalizeDigits(item.phone1);
+          const code = String(item.code || item.id || "").toUpperCase();
+          const p1 = normalizeDigits(item.phone1 || item.phone || item.recipientPhone);
           const p2 = normalizeDigits(item.phone2);
           return (
             (codeQuery && code.includes(codeQuery)) ||
@@ -844,30 +865,49 @@
 
         try {
           const state = await loadCloudState();
-          const cloudNormalized = state.orders.filter(isPvOrder).map((r) => ({
-            site: SITE_NAME,
-            siteHost: SITE_HOST,
-            seq: Number.isFinite(Number(r.seq)) ? Number(r.seq) : seqFromCode(r.code),
-            code: r.code,
-            name: r.customer_name || r.name || "",
-            phone1: r.phone1 || "",
-            phone2: r.phone2 || "",
-            delivery: r.delivery_type || r.delivery || "",
-            address: r.shipping_address || r.address || "",
-            service: r.service_type || r.service || "",
-            lang: r.language_spec || r.lang || "عربي",
-            qty: r.quantity || r.qty || 1,
-            notes: r.notes || "",
-            status: r.status || "تم التأكيد",
-            time: r.time || (r.created_at
-              ? new Date(r.created_at).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit" })
-              : "")
-          }));
+          const combinedCloud = [...state.orders, ...state.adminOrders];
+          const cloudNormalized = combinedCloud.filter(isPvOrder).map((r) => {
+            const code = String(r.code || r.id || "").trim();
+            const stageText = resolveOrderStageText(r);
+            return {
+              site: SITE_NAME,
+              siteHost: SITE_HOST,
+              seq: Number.isFinite(Number(r.seq)) ? Number(r.seq) : seqFromCode(code),
+              code,
+              name: r.customer_name || r.customerName || r.recipientName || r.name || "",
+              phone1: r.phone1 || r.phone || r.recipientPhone || "",
+              phone2: r.phone2 || "",
+              delivery: r.delivery_type || r.delivery || "",
+              address: r.shipping_address || r.address || "",
+              service: r.service_type || r.service || r.productName || "",
+              lang: r.language_spec || r.lang || "عربي",
+              qty: r.quantity || r.qty || 1,
+              notes: r.notes || "",
+              customStage: r.customStage || "",
+              stageIndex: r.stageIndex,
+              status: stageText,
+              time: r.time || r.createdAt || (r.created_at
+                ? new Date(r.created_at).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+                : "")
+            };
+          });
+
           const cloudMatches = matchList(cloudNormalized);
           const mapByCode = new Map();
-          [...localMatches, ...cloudMatches].forEach((item) => {
-            if (item && item.code) mapByCode.set(item.code, item);
+
+          // المحلي أولًا ثم السحابة لتتغلب حالة الأدمن الأحدث على الكاش القديم
+          localMatches.forEach((item) => {
+            const k = String(item.code || item.id || "").toUpperCase();
+            if (k) mapByCode.set(k, item);
           });
+          cloudMatches.forEach((item) => {
+            const k = String(item.code || item.id || "").toUpperCase();
+            if (k) {
+              const prev = mapByCode.get(k) || {};
+              mapByCode.set(k, Object.assign({}, prev, item, { status: item.status || prev.status || "تم التأكيد" }));
+            }
+          });
+
           const rows = Array.from(mapByCode.values()).sort((a, b) => Number(a.seq || 0) - Number(b.seq || 0));
           return { rows, source: cloudMatches.length ? "cloud" : "local" };
         } catch (err) {
@@ -909,19 +949,22 @@
           return;
         }
 
-        trackResult.innerHTML = matches.map((found) => (
-          '<div style="padding:14px 16px; border-radius:14px; background:var(--bg-input); border:1px solid rgba(234,179,8,0.35); line-height:1.9; margin-bottom:10px;">' +
-            '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:6px;">' +
-              '<span>الكود: <span class="code-ltr">' + found.code + '</span></span>' +
-              '<span style="color:#86efac; font-weight:700;">الحالة: ' + (found.status || "تم التأكيد") + '</span>' +
-            '</div>' +
-            '<div>العميل: ' + found.name + ' — الهاتف: <span class="code-ltr">' + (found.phone1 || "-") + '</span>' +
-              (found.phone2 && found.phone2 !== "-" ? ' / <span class="code-ltr">' + found.phone2 + '</span>' : '') +
-            '</div>' +
-            '<div>الخدمة: ' + found.service + ' (' + (found.lang || "عربي") + ') — الكمية: ' + (found.qty || 1) + '</div>' +
-            '<div>التسليم: ' + (found.delivery || "-") + (found.address ? ' — العنوان: ' + found.address : '') + '</div>' +
-          '</div>'
-        )).join("");
+        trackResult.innerHTML = matches.map((found) => {
+          const stageLabel = resolveOrderStageText(found);
+          return (
+            '<div style="padding:14px 16px; border-radius:14px; background:var(--bg-input); border:1px solid rgba(234,179,8,0.35); line-height:1.9; margin-bottom:10px;">' +
+              '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:6px;">' +
+                '<span>الكود: <span class="code-ltr">' + found.code + '</span></span>' +
+                '<span style="color:#facc15; font-weight:800;">الحالة: ' + stageLabel + '</span>' +
+              '</div>' +
+              '<div>العميل: ' + found.name + ' — الهاتف: <span class="code-ltr">' + (found.phone1 || "-") + '</span>' +
+                (found.phone2 && found.phone2 !== "-" ? ' / <span class="code-ltr">' + found.phone2 + '</span>' : '') +
+              '</div>' +
+              '<div>الخدمة: ' + found.service + ' (' + (found.lang || "عربي") + ') — الكمية: ' + (found.qty || 1) + '</div>' +
+              '<div>التسليم: ' + (found.delivery || "-") + (found.address ? ' — العنوان: ' + found.address : '') + '</div>' +
+            '</div>'
+          );
+        }).join("");
       }
 
       function loadReceiptLogo() {
