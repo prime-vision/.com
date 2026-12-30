@@ -672,12 +672,16 @@
 
       const ADMIN_CREDENTIALS = [
         { user: "PrimeVision", pass: "PrimeVision#2027", role: "PrimeVision" },
-        { user: "mohamed", pass: "Mohamed#1234 Art", role: "mohamed" }
+        { user: "mohamed", pass: "Mohamed#1234 Art", role: "mohamed" },
+        { user: "mohamed prime", pass: "mohamed#1234 prime", role: "mohamed prime" }
       ];
 
       let visitorMode = "DAY";
       let lastReceiptOrder = null;
       let state = { orders: [], deletedOrders: [], adminOrders: [], users: [], loginLogs: [], visitorLogs: [] };
+
+      let loginFilterMode = "DAY"; // "DAY" | "ALL" | "DATE"
+      let loginDateValue = "";
 
       const gateOverlay = document.getElementById("gateOverlay");
       const gateForm = document.getElementById("gateForm");
@@ -699,6 +703,7 @@
       function writeArr(k, v) { try { localStorage.setItem(k, JSON.stringify(v || [])); } catch (e) {} }
       function todayIso() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date()); }
       if (visitorDatePicker && !visitorDatePicker.value) visitorDatePicker.value = todayIso();
+      loginDateValue = todayIso();
 
       function formatLoginTime(rawTime) {
         const d = rawTime ? new Date(rawTime) : new Date();
@@ -1355,15 +1360,94 @@
         ).join("") : "<tr><td colspan='6' class='empty-cell'>لا توجد زيارات لهذا الفلتر.</td></tr>";
       }
 
+      function getLoginDateKey(entry) {
+        if (entry?.dateKey) return String(entry.dateKey);
+        const raw = entry?.loggedAt || entry?.time || "";
+        const d = raw ? new Date(raw) : null;
+        if (d && !Number.isNaN(d.getTime())) {
+          return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(d);
+        }
+        const norm = String(raw)
+          .replace(/[٠-٩]/g, ch => String(ch.charCodeAt(0) - 1632))
+          .replace(/[۰-۹]/g, ch => String(ch.charCodeAt(0) - 1776));
+        const m = norm.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+        if (m) return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
+        return "";
+      }
+
+      function ensureLoginFilterControls() {
+        const sec = document.getElementById("loginLogsSection");
+        const top = sec?.querySelector(".section-top");
+        if (!top || document.getElementById("loginFilterRow")) return;
+
+        const row = document.createElement("div");
+        row.id = "loginFilterRow";
+        row.className = "actions-row";
+        row.innerHTML =
+          "<input type='date' id='loginDatePicker' class='date-picker-input' value='" + esc(loginDateValue) + "' />" +
+          "<button type='button' class='btn btn-gold btn-sm' id='todayLoginsBtn'>النهارده بس</button>" +
+          "<button type='button' class='btn btn-gray btn-sm' id='allLoginsBtn'>كل الأيام</button>" +
+          "<span id='loginFilterCount' style='font-size:12.5px;color:var(--gold-bright);font-weight:700;'></span>";
+        top.appendChild(row);
+
+        const picker = document.getElementById("loginDatePicker");
+        const todayBtn = document.getElementById("todayLoginsBtn");
+        const allBtn = document.getElementById("allLoginsBtn");
+
+        function syncLoginButtons() {
+          if (!todayBtn || !allBtn) return;
+          todayBtn.className = "btn btn-sm " + (loginFilterMode === "DAY" ? "btn-gold" : "btn-gray");
+          allBtn.className = "btn btn-sm " + (loginFilterMode === "ALL" ? "btn-gold" : "btn-gray");
+        }
+
+        todayBtn?.addEventListener("click", () => {
+          loginFilterMode = "DAY";
+          loginDateValue = todayIso();
+          if (picker) picker.value = loginDateValue;
+          syncLoginButtons();
+          renderLoginsAndUsers();
+        });
+
+        allBtn?.addEventListener("click", () => {
+          loginFilterMode = "ALL";
+          syncLoginButtons();
+          renderLoginsAndUsers();
+        });
+
+        picker?.addEventListener("change", () => {
+          if (picker.value) {
+            loginFilterMode = "DATE";
+            loginDateValue = picker.value;
+          } else {
+            loginFilterMode = "DAY";
+            loginDateValue = todayIso();
+          }
+          syncLoginButtons();
+          renderLoginsAndUsers();
+        });
+      }
+
       function renderLoginsAndUsers() {
+        ensureLoginFilterControls();
         const lb = document.getElementById("loginLogsBody");
         const ub = document.getElementById("usersBody");
-        const cleanLogins = (state.loginLogs || []).filter(l => !isLegacyBrandEntry(l));
-        const cleanUsers = (state.users || []).filter(u => !isLegacyBrandEntry(u));
+        const allCleanLogins = (state.loginLogs || []).filter(l => !isLegacyBrandEntry(l));
+        const targetDay = loginFilterMode === "DAY" ? todayIso() : loginDateValue;
+
+        const filteredLogins = allCleanLogins.filter(l => {
+          if (loginFilterMode === "ALL") return true;
+          return getLoginDateKey(l) === targetDay;
+        });
+
+        const countEl = document.getElementById("loginFilterCount");
+        if (countEl) countEl.textContent = filteredLogins.length + " عملية";
+
+        const cardLogin = document.getElementById("cardLoginCount");
+        if (cardLogin) cardLogin.textContent = filteredLogins.length;
 
         if (lb) {
-          lb.innerHTML = cleanLogins.length
-            ? cleanLogins.map(l =>
+          lb.innerHTML = filteredLogins.length
+            ? filteredLogins.map(l =>
                 "<tr>" +
                   "<td dir='ltr' style='text-align:right;'>" + esc(formatLoginTime(l.loggedAt || l.time)) + "</td>" +
                   "<td><span class='site-badge'>" + esc(resolveSiteLabel(l)) + "</span></td>" +
@@ -1371,10 +1455,11 @@
                   "<td>" + esc(l.device || "-") + "</td>" +
                 "</tr>"
               ).join("")
-            : "<tr><td colspan='4' class='empty-cell'>لا توجد تسجيلات دخول خاصة بـ Prime Vision.</td></tr>";
+            : "<tr><td colspan='4' class='empty-cell'>لا توجد تسجيلات دخول لهذا الفلتر.</td></tr>";
         }
 
         if (ub) {
+          const cleanUsers = (state.users || []).filter(u => !isLegacyBrandEntry(u));
           ub.innerHTML = cleanUsers.length
             ? cleanUsers.map(u =>
                 "<tr>" +
@@ -1425,32 +1510,40 @@
               state.adminOrders = data.adminOrders.filter(o => !isLegacyBrandEntry(o));
               writeArr(ADMIN_ORDERS_KEY, state.adminOrders);
             }
-            const cloudVisitors = [
-              ...(Array.isArray(data.visitorLogs) ? data.visitorLogs : []),
-              ...(Array.isArray(data.visitors) ? data.visitors : [])
-            ].filter(v => !isLegacyBrandEntry(v));
-            if (cloudVisitors.length) {
-              state.visitorLogs = mergeByKey(cloudVisitors, state.visitorLogs, normalizeVisitor);
-              writeArr(VISITORS_KEY, state.visitorLogs);
-            }
-            const cloudLogins = [
-              ...(Array.isArray(data.loginLogs) ? data.loginLogs : []),
-              ...(Array.isArray(data.logins) ? data.logins : [])
-            ].filter(l => !isLegacyBrandEntry(l));
+            const cloudLogins = Array.isArray(data.loginLogs) ? data.loginLogs : (Array.isArray(data.logins) ? data.logins : []);
             if (cloudLogins.length) {
               state.loginLogs = mergeByKey(cloudLogins, state.loginLogs, normalizeLogin);
               writeArr(LOGINS_KEY, state.loginLogs);
+            }
+            const cloudVisitors = Array.isArray(data.visitorLogs) ? data.visitorLogs : (Array.isArray(data.visitors) ? data.visitors : []);
+            if (cloudVisitors.length) {
+              state.visitorLogs = mergeByKey(cloudVisitors, state.visitorLogs, normalizeVisitor);
+              writeArr(VISITORS_KEY, state.visitorLogs);
             }
             if (Array.isArray(data.users) && data.users.length) {
               state.users = data.users.filter(u => !isLegacyBrandEntry(u));
               writeArr(USERS_KEY, state.users);
             }
-            document.getElementById("syncStatusText").textContent = "متصل بالسحابة — آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
-            if (isNewVisit) await pushCloudState();
+
+            if (isNewVisit) {
+              await pushCloudState();
+            } else {
+              syncOrderHistoryStorage();
+              document.getElementById("syncStatusText").textContent = "متصل بالسحابة — آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+            }
           }
         } catch (e) {
-          document.getElementById("syncStatusText").textContent = "عرض محلي";
+          document.getElementById("syncStatusText").textContent = "وضع محلي (تعذر الاتصال بالسحابة: " + e.message + ")";
         }
+
+        try {
+          const pvOrderSeqHistory = JSON.parse(localStorage.getItem("pv_orders_history_84220") || "[]");
+          if (Array.isArray(pvOrderSeqHistory) && pvOrderSeqHistory.length) {
+            state.orders = mergeById(pvOrderSeqHistory.filter(o => !isLegacyBrandEntry(o)), state.orders);
+            writeArr(ORDERS_KEY, state.orders);
+          }
+        } catch (_) {}
+
         renderAll();
       }
 
@@ -1511,8 +1604,10 @@
         });
       });
 
+      purgeLegacyStorage();
       const savedRole = sessionStorage.getItem(SESSION_KEY);
-      setGate(savedRole === "admin" || savedRole === "mohamed" || savedRole === "PrimeVision", savedRole);
+      const allowedRoles = ["admin", "mohamed", "PrimeVision", "mohamed prime"];
+      setGate(allowedRoles.includes(savedRole), savedRole);
       loadAndRender();
     })();
   </script>
